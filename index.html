@@ -1540,8 +1540,8 @@ async function imageFlow(chat,raw){
 $('#menuBtn').onclick=e=>{
   e.stopPropagation();if(document.querySelector('.pop'))return closePop();
   const r=e.currentTarget.getBoundingClientRect();const p=document.createElement('div');p.className='pop';
-  const it=[['chat','x','com'],['crown','x','fr'],['zap','x','st'],['settings','x','acc'],'-',['edit','newChat','new'],['hist','history','hist'],['settings','settings','set'],['globe','lang','lang'],['db','storage','store'],'-',['wallet','saldoAstra','wal'],['spin','x','spin'],['gift','x','dly'],['spark','x','fxp'],['crown','x','evt'],['gift','x','shp'],['spark','x','box'],['gamepad','x','bhv'],['music','Musik','mus'],['chat','waChannel','chn'],['crown','premium','prem'],['link','logoLink','logo'],'-',['help','help','help'],['info','about','about'],['shield','privacy','priv'],'-',['logout','logout','out']];
-  p.innerHTML=it.map(x=>x==='-'?'<hr>':`<button data-a="${x[2]}">${ic(x[0])}${x[2]==='com'?'Chat Komunitas':x[2]==='fr'?'Chat Pribadi':x[2]==='st'?'Status':x[2]==='acc'?'Pengaturan Akun':x[2]==='spin'?'Spin Hadiah':x[2]==='bhv'?'Astra Play':x[2]==='dly'?'Bonus Harian':x[2]==='fxp'?'Misi & Event':x[2]==='evt'?'Pusat Event':x[2]==='shp'?'Toko Kosmetik':x[2]==='box'?'Kotak Misteri':x[1]==='saldoAstra'?'Saldo Astra':x[1]==='Musik'?'Musik':x[1]==='waChannel'?'Saluran WhatsApp':t(x[1])}${x[2]==='prem'?'<span class="tag">GO</span>':''}${x[2]==='wal'?'<span class="tag">'+rp(bal())+'</span>':''}${x[2]==='spin'&&S.spCan?'<span class="tag">GRATIS</span>':''}${x[2]==='mus'&&!MU.audio.paused?'<span class="tag">Memutar</span>':''}${x[2]==='chn'||x[2]==='bhv'?'<span class="tag">BARU</span>':''}</button>`).join('');
+  const it=[['chat','x','com'],['crown','x','fr'],['zap','x','st'],['settings','x','acc'],'-',['edit','newChat','new'],['hist','history','hist'],['settings','settings','set'],['globe','lang','lang'],['db','storage','store'],'-',['wallet','saldoAstra','wal'],['spin','x','spin'],['gift','x','dly'],['spark','x','fxp'],['crown','x','evt'],['gift','x','shp'],['spark','x','box'],['gamepad','x','bhv'],['flag','x','exm'],['music','Musik','mus'],['chat','waChannel','chn'],['crown','premium','prem'],['link','logoLink','logo'],'-',['help','help','help'],['info','about','about'],['shield','privacy','priv'],'-',['logout','logout','out']];
+  p.innerHTML=it.map(x=>x==='-'?'<hr>':`<button data-a="${x[2]}">${ic(x[0])}${x[2]==='com'?'Chat Komunitas':x[2]==='fr'?'Chat Pribadi':x[2]==='st'?'Status':x[2]==='acc'?'Pengaturan Akun':x[2]==='spin'?'Spin Hadiah':x[2]==='bhv'?'Astra Play':x[2]==='exm'?'Ujian Astra':x[2]==='dly'?'Bonus Harian':x[2]==='fxp'?'Misi & Event':x[2]==='evt'?'Pusat Event':x[2]==='shp'?'Toko Kosmetik':x[2]==='box'?'Kotak Misteri':x[1]==='saldoAstra'?'Saldo Astra':x[1]==='Musik'?'Musik':x[1]==='waChannel'?'Saluran WhatsApp':t(x[1])}${x[2]==='prem'?'<span class="tag">GO</span>':''}${x[2]==='wal'?'<span class="tag">'+rp(bal())+'</span>':''}${x[2]==='spin'&&S.spCan?'<span class="tag">GRATIS</span>':''}${x[2]==='mus'&&!MU.audio.paused?'<span class="tag">Memutar</span>':''}${x[2]==='chn'||x[2]==='bhv'||x[2]==='exm'?'<span class="tag">BARU</span>':''}</button>`).join('');
   document.body.appendChild(p);p.style.left='12px';p.style.top=(r.bottom+6)+'px';p.style.maxHeight=(innerHeight-r.bottom-20)+'px';p.style.overflowY='auto';p.style.overscrollBehavior='contain';
   p.querySelectorAll('button').forEach(b=>b.onclick=()=>{closePop();menuAct(b.dataset.a)});
 };
@@ -1559,6 +1559,7 @@ function menuAct(a){
   else if(a==='shp')openShop();
   else if(a==='box')openBox();
   else if(a==='bhv')openGames();
+  else if(a==='exm')openExam();
   else if(a==='mus')muOpen();
   else if(a==='prem')openPlans(false);
   else if(a==='logo'){copyText(LOGO)}
@@ -2469,7 +2470,7 @@ async function giftSheet(W,getWs){
 
 /* ====================== HUB OWNER ====================== */
 function hub(){
- const secs=[['ov','dash','Ringkasan'],['us','users','Pengguna'],['cd','key','Kode redeem'],['cm','chat','Komunitas'],['lv','live','Live'],['pr','tag','Harga & pembayaran'],...(X.isRootU()?[['wp','live','Video wallpaper'],['sp','spin','Event Spin'],['bh','zap','Brohaven'],['ot','zap','Ontel Rider'],['dy','zap','Bonus Harian'],['fx','spark','Misi & Event'],['bq','lock','Cadangan & Pemulihan'],['au','dash','Audit & Pencari'],['an','chat','Pengumuman & Notifikasi'],['gl','lock','Login Google & Keamanan'],['ej','zap','Jadwal Event'],['qz','spark','Kuis & Turnamen'],['vt','coin','Brankas & Ekonomi'],['tk','crown','Toko & Kotak Misteri'],['sn','sparkle','Event Musiman'],['ds','chart','Dasbor & Log']]:[]),['bk','lock','Penyimpanan & cadangan'],['sd','coin','Top saldo'],['tx','list','Transaksi'],['tl','dash','Alat server'],['wd','flag','Kata terlarang'],['rg','lock','Pendaftaran'],['lg','list','Log']];
+ const secs=[['ov','dash','Ringkasan'],['us','users','Pengguna'],['cd','key','Kode redeem'],['cm','chat','Komunitas'],['lv','live','Live'],['pr','tag','Harga & pembayaran'],...(X.isRootU()?[['wp','live','Video wallpaper'],['sp','spin','Event Spin'],['bh','zap','Brohaven'],['ot','zap','Ontel Rider'],['ex','list','Ujian & Nilai'],['dy','zap','Bonus Harian'],['fx','spark','Misi & Event'],['bq','lock','Cadangan & Pemulihan'],['au','dash','Audit & Pencari'],['an','chat','Pengumuman & Notifikasi'],['gl','lock','Login Google & Keamanan'],['ej','zap','Jadwal Event'],['qz','spark','Kuis & Turnamen'],['vt','coin','Brankas & Ekonomi'],['tk','crown','Toko & Kotak Misteri'],['sn','sparkle','Event Musiman'],['ds','chart','Dasbor & Log']]:[]),['bk','lock','Penyimpanan & cadangan'],['sd','coin','Top saldo'],['tx','list','Transaksi'],['tl','dash','Alat server'],['wd','flag','Kata terlarang'],['rg','lock','Pendaftaran'],['lg','list','Log']];
  const o=modal(`<div class="mh"><h3>Hub Owner</h3><button class="ibtn" data-close>${ic('x')}</button></div><div class="xnav">${secs.map(([k,i,n])=>`<button data-k="${k}">${ic(i)} ${n}</button>`).join('')}</div><div id="hv"></div>`,'omod tfm'),v=o.querySelector('#hv');
  const go=async k=>{o.querySelectorAll('.xnav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));v.innerHTML='<p class="mt">Memuat...</p>';
   try{await V[k]()}catch(e){v.innerHTML='<p class="mt">'+esc(e.message)+'</p>'}};
@@ -2480,6 +2481,7 @@ function hub(){
   async sp(){window.__spEditor(v)},
   async bh(){window.__bhEditor(v)},
   async ot(){window.__otEditor(v)},
+  async ex(){window.__exEditor(v)},
   async dy(){window.__dyEditor(v)},
   async fx(){window.__fxEditor(v)},
   async bq(){window.__bqEditor(v)},
@@ -5510,6 +5512,192 @@ window.__otEditor=async function(v){const P=(b)=>api('admin/ot','POST',b||{},1);
   v.querySelector('#otGv').onclick=async()=>{try{d=await P({act:'give',id:v.querySelector('#otGi').value,a:+v.querySelector('#otGa').value});toast('Koin diperbarui');draw()}catch(e){toast(e.message)}};
   v.querySelector('#otAs').onclick=async()=>{try{d=await P({act:'ann',m:v.querySelector('#otAn').value});toast('Terkirim');draw()}catch(e){toast(e.message)}}};
  d=await P({act:'get'});draw()};
+})();
+
+</script>
+<script id="astra-exam">
+/* ===== UJIAN ASTRA (klien) ===== */
+(()=>{
+const E=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rpf=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID'),nf=n=>Math.round(n||0).toLocaleString('id-ID');
+const CSS=`#exm{position:fixed;inset:0;z-index:240;background:var(--bg);color:var(--text);display:flex;flex-direction:column;font-family:var(--f-b,system-ui,sans-serif)}
+#exm .eh{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line);background:var(--bg2)}
+#exm .eh h2{margin:0;font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#exm .eb{flex:1;overflow:auto;padding:12px 14px calc(18px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+#exm .ex-b{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:12px;padding:9px 14px;font:700 13.5px inherit;cursor:pointer}
+#exm .ex-b.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+#exm .ex-b[disabled]{opacity:.45;cursor:not-allowed}
+#exm .ex-tabs{display:flex;gap:6px;margin-bottom:10px}#exm .ex-tabs .ex-b.on{background:var(--accent);color:#fff;border-color:transparent}
+#exm .ex-c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin:0 0 10px}
+#exm .ex-c h3{margin:0 0 4px;font-size:15.5px}#exm .ex-c p{margin:0 0 8px;font-size:12.8px;opacity:.8}
+#exm .ex-ch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}#exm .ex-ch span{font-size:11.8px;padding:4px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line)}
+#exm .ex-top{display:flex;gap:8px;margin-bottom:10px}#exm .ex-top div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+#exm .ex-top b{display:block;font-size:19px}#exm .ex-top small{opacity:.75;font-size:11.5px}
+#exm .ex-q{font-size:16.5px;line-height:1.5;margin:6px 0 12px;white-space:pre-wrap}
+#exm .ex-o{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:inherit;border-radius:14px;padding:12px 13px;margin:0 0 8px;font:inherit;cursor:pointer}
+#exm .ex-o i{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:700 12px inherit;font-style:normal}
+#exm .ex-o.on{border-color:var(--accent2);background:var(--card2)}#exm .ex-o.on i{background:var(--accent);color:#fff;border-color:transparent}
+#exm .ex-o.ok{border-color:#2ecc71;background:rgba(46,204,113,.14)}#exm .ex-o.bad{border-color:#ff5d5d;background:rgba(255,93,93,.14)}
+#exm .ex-nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;margin:10px 0}
+#exm .ex-nav button{height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:700 13px inherit;cursor:pointer}
+#exm .ex-nav button.d{background:var(--accent);color:#fff;border-color:transparent}#exm .ex-nav button.cur{outline:2px solid var(--accent2)}
+#exm .ex-md{max-width:100%;max-height:300px;border-radius:12px;display:block;margin:0 0 12px;background:#000}
+#exm .ex-big{text-align:center;padding:18px 8px}#exm .ex-big .n{font-size:64px;font-weight:800;line-height:1;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#exm .ex-big .g{display:inline-block;margin-top:8px;padding:6px 18px;border-radius:99px;font-weight:800;background:var(--card2);border:1px solid var(--line)}
+#exm .ex-fi{width:100%;padding:12px 13px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:inherit}
+#exm .ex-tm{font:800 17px ui-monospace,monospace;padding:6px 11px;border-radius:10px;background:var(--card2);border:1px solid var(--line)}#exm .ex-tm.lo{color:#ff6b6b;border-color:#ff6b6b}
+#exm table{width:100%;border-collapse:collapse;font-size:12.5px}#exm td,#exm th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+#exm label.exl{display:flex;flex-direction:column;gap:4px;font-size:12.5px;margin:0 0 8px}#exm label.exl.row{flex-direction:row;align-items:center;gap:8px}
+#exm .exg{display:grid;grid-template-columns:1fr 1fr;gap:8px}#exm .exq{border:1px dashed var(--line);border-radius:14px;padding:10px;margin:0 0 8px}
+.exhub .ex-b{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:12px;padding:8px 12px;font:700 13px inherit;cursor:pointer;margin:2px 4px 2px 0}.exhub .ex-b.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}.exhub .ex-b.on{background:var(--accent);color:#fff}
+.exhub table{width:100%;border-collapse:collapse;font-size:12px}.exhub td,.exhub th{padding:6px 5px;border-bottom:1px solid var(--line);text-align:left}
+.exhub label.exl{display:flex;flex-direction:column;gap:4px;font-size:12.5px;margin:0 0 8px}.exhub label.exl.row{flex-direction:row;align-items:center;gap:8px}
+.exhub .exg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.exhub .exq{border:1px dashed var(--line);border-radius:14px;padding:10px;margin:0 0 8px}
+.exhub .exs{width:100%;overflow:auto}
+.exhub .exg>*,#exm .exg>*{min-width:0}.exhub .oin,.exhub textarea,.exhub select{box-sizing:border-box;max-width:100%}`;
+const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+const A=(p,m,b)=>api(p,m||'GET',b,1);
+const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:''};
+const media=q=>{let h='';if(q.img)h+=`<img class="ex-md" src="${E(q.img)}" alt="gambar soal" style="background:none;width:auto">`;
+ if(q.vid){const y=ytId(q.vid);h+=y?`<iframe class="ex-md" style="width:100%;height:220px;border:0" src="https://www.youtube.com/embed/${y}" allowfullscreen></iframe>`:`<video class="ex-md" controls playsinline src="${E(q.vid)}" style="width:100%"></video>`}
+ if(q.aud)h+=`<audio controls src="${E(q.aud)}" style="width:100%;margin:0 0 12px"></audio>`;return h};
+const fmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')};
+let root,tmr=null;
+const close=()=>{clearInterval(tmr);tmr=null;if(root){root.remove();root=null}};
+function shell(title,back){if(!root){root=document.createElement('div');root.id='exm';document.body.appendChild(root)}
+ root.innerHTML=`<div class="eh"><button class="ex-b" id="exBk">${back?'Kembali':'Tutup'}</button><h2>${E(title)}</h2></div><div class="eb" id="exBd"></div>`;
+ root.querySelector('#exBk').onclick=back||close;return root.querySelector('#exBd')}
+/* ---------- daftar ---------- */
+window.openExam=async function(tab){tab=tab||'ujian';const bd=shell('Ujian Astra');bd.innerHTML='<p style="opacity:.7">Memuat...</p>';
+ let L,M,T;try{L=await A('ex/list')}catch(e){bd.innerHTML='<p>'+E(e.message)+'</p>';return}
+ const pr=()=>{const b=(S&&S.user&&0,0);bd.innerHTML=`<div class="ex-top"><div><b>${nf(L.pt)}</b><small>Poin Astra</small></div><div><b>${rpf(typeof bal==='function'?bal():0)}</b><small>Saldo Astra</small></div></div>
+ <div class="ex-tabs"><button class="ex-b ${tab==='ujian'?'on':''}" data-t="ujian">Ujian</button><button class="ex-b ${tab==='rapor'?'on':''}" data-t="rapor">Rapor saya</button><button class="ex-b ${tab==='top'?'on':''}" data-t="top">Peringkat</button></div><div id="exTb"></div>`;
+  bd.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{tab=x.dataset.t;pr()});const tb=bd.querySelector('#exTb');
+  if(tab==='ujian'){if(!L.on)tb.innerHTML='<div class="ex-c"><p>Ujian sedang ditutup Owner.</p></div>';
+   tb.innerHTML+=`<div class="ex-c"><h3>Ujian privat</h3><p>Punya token dari Owner (diumumkan di Komunitas Astra), atau link / QR ujian? Masukkan di sini.</p><div style="display:flex;gap:8px"><input class="ex-fi" id="exTk" placeholder="Token ujian" autocapitalize="characters" autocomplete="off"><button class="ex-b pri" id="exTg">Buka</button></div><div style="margin-top:8px"><button class="ex-b" id="exQr">Pindai QR dari galeri</button><input type="file" id="exQf" accept="image/*" hidden></div></div>`;
+   tb.innerHTML+=L.list.map(e=>`<div class="ex-c"><h3>${E(e.t)}</h3><p>${E(e.d)}</p><div class="ex-ch"><span>${e.n} soal</span><span>${e.dur} menit</span><span>KKM ${e.pass}</span><span>Hadiah sampai ${rpf(e.sal)} + ${nf(e.pt+e.pb)} poin</span><span>${E(e.cat)}</span>${e.tr?`<span>Percobaan ${e.used}/${e.tr}</span>`:e.used?`<span>Sudah ${e.used}x</span>`:''}${e.used?`<span>Terbaik ${e.best}${e.ok?' (lulus)':''}</span>`:''}${e.acc==='adm'?'<span>Khusus admin</span>':''}${e.pw?'<span>Pakai kode</span>':''}${!e.on?'<span>Nonaktif</span>':''}</div>
+   ${e.lock?`<div style="font-size:12.5px;color:#ff8f8f;margin:0 0 8px">${E(e.lock)}</div>`:''}<button class="ex-b pri" data-s="${E(e.id)}" ${e.lock&&!(typeof isRootU==='function'&&0)?'disabled':''}>${e.used?'Ulangi ujian':'Mulai ujian'}</button></div>`).join('')||'<div class="ex-c"><p>Belum ada ujian.</p></div>';
+   tb.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>begin(L.list.find(e=>e.id===x.dataset.s)));
+   const op=k=>openPriv(null,k);tb.querySelector('#exTg').onclick=()=>op(tb.querySelector('#exTk').value);tb.querySelector('#exTk').onkeydown=e=>{if(e.key==='Enter')op(e.target.value)};
+   tb.querySelector('#exQr').onclick=()=>tb.querySelector('#exQf').click();
+   tb.querySelector('#exQf').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const bm=await createImageBitmap(f),cv=document.createElement('canvas');cv.width=bm.width;cv.height=bm.height;cv.getContext('2d').drawImage(bm,0,0);const t=await window.__qrDecode(cv,bm.width,bm.height),m=/#ujian=([\w]+)\.([\w-]+)/.exec(t||'');if(!m)return toast('QR bukan kode ujian Astra');openPriv(m[1],m[2])}catch(e){toast('QR tidak terbaca')}}}
+  else if(tab==='rapor'){tb.innerHTML='<p style="opacity:.7">Memuat...</p>';(M?Promise.resolve(M):A('ex/my').then(r=>M=r)).then(r=>{const gs=r.gs;tb.innerHTML=r.list.length?`<div class="ex-c" style="overflow:auto"><table><tr><th>Ujian</th><th>Nilai</th><th>Predikat</th><th>Hadiah</th></tr>${r.list.map(i=>`<tr><td>${E(i.en)}<br><small style="opacity:.7">${new Date(i.t).toLocaleDateString('id-ID')}</small></td><td><b>${i.s}</b></td><td>${E(i.g)} ${i.ok?'Lulus':'Belum lulus'}</td><td>${i.sal?rpf(i.sal):''}${i.pt?'<br>'+nf(i.pt)+' poin':''}</td></tr>`).join('')}</table></div>
+    <div class="ex-c"><h3>Skala penilaian</h3><p>${gs.map(g=>g.g+' = '+g.m+'+ ('+E(g.p)+')').join(' &middot; ')}</p></div>`:'<div class="ex-c"><p>Belum ada nilai. Ikuti ujian untuk mengisi rapor.</p></div>'}).catch(e=>tb.innerHTML=E(e.message))}
+  else{tb.innerHTML='<p style="opacity:.7">Memuat...</p>';(T?Promise.resolve(T):A('ex/top').then(r=>T=r)).then(r=>{tb.innerHTML=`<div class="ex-c">${r.top.map((x,i)=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);${x.me?'font-weight:800':''}"><span>${i+1}. ${E(x.n)}</span><span>${nf(x.v)} poin</span></div>`).join('')||'<p>Belum ada peringkat.</p>'}</div>`})}};
+ pr()};
+/* ---------- pengerjaan ---------- */
+async function openPriv(id,k){k=String(k||'').trim();if(!k)return toast('Masukkan token ujian');let o;try{o=await A('ex/open','POST',{id:id||'',k})}catch(e){return toast(e.message)}
+ const e=o.e,bd=shell(e.t,()=>openExam());e.pk=e.tk;
+ bd.innerHTML=`<div class="ex-c"><h3>${E(e.t)}</h3><p>${E(e.d)}</p><div class="ex-ch"><span>${e.n} soal</span><span>${e.dur} menit</span><span>KKM ${e.pass}</span><span>Hadiah sampai ${rpf(e.sal)} + ${nf(e.pt+e.pb)} poin</span><span>Ujian privat</span>${e.tr?`<span>Percobaan ${e.used}/${e.tr}</span>`:''}</div>${e.lock?`<div style="color:#ff8f8f;margin-bottom:8px">${E(e.lock)}</div>`:''}<button class="ex-b pri" id="exGo" ${e.lock?'disabled':''}>Mulai ujian</button></div>`;
+ bd.querySelector('#exGo').onclick=()=>begin(e)}
+window.__exOpenLink=openPriv;
+async function begin(e){let pw=e.pk||'';if(e.pw&&!pw){pw=prompt('Masukkan kode ujian');if(pw==null)return}
+ let r;try{r=await A('ex/start','POST',{id:e.id,pw})}catch(x){toast(x.message);return}run(e,r)}
+function run(e,r){const qs=r.qs,N=qs.length,ans=new Array(N).fill(null);let cur=0,done=0;const end=Date.now()+r.left*1000;
+ const bd=shell(r.t,()=>{if(confirm('Keluar dari ujian? Jawaban tidak terkirim.')){close();openExam()}});
+ const send=async auto=>{if(done)return;const un=ans.filter(a=>a==null||a==='').length;
+  if(!auto&&!confirm(un?'Masih ada '+un+' soal belum dijawab. Kirim sekarang?':'Kirim semua jawaban sekarang?'))return;done=1;clearInterval(tmr);bd.innerHTML='<p style="opacity:.8;text-align:center;margin-top:40px">Mengirim jawaban dan menghitung nilai...</p>';
+  try{const o=await A('ex/submit','POST',{id:r.id,a:ans});try{if(typeof bal==='function'&&S&&S.user)S.user.sal=o.bal}catch{}result(e,o)}catch(x){done=0;toast(x.message);bd.innerHTML=`<div class="ex-c"><p>${E(x.message)}</p><button class="ex-b pri" id="exRe">Kembali ke daftar</button></div>`;bd.querySelector('#exRe').onclick=()=>openExam()}};
+ const draw=()=>{const q=qs[cur],dn=ans.filter(a=>a!=null&&a!=='').length;
+  bd.innerHTML=`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px"><span class="ex-tm" id="exT">${fmt(r.left)}</span><span style="font-size:12.5px;opacity:.8">Terjawab ${dn}/${N}</span><button class="ex-b pri" id="exKirim">Kirim</button></div>
+  <div class="ex-c"><div style="font-size:12px;opacity:.7">Soal ${cur+1} dari ${N}${q.bk?' &middot; '+E(q.bk):''}${q.w>1?' &middot; bobot '+q.w:''}</div>${media(q)}<div class="ex-q">${E(q.q)}</div>
+  ${q.ty==='fill'?`<input class="ex-fi" id="exF" placeholder="Ketik jawabanmu" value="${E(ans[cur]||'')}" autocomplete="off">`:q.o.map((o,i)=>`<button class="ex-o ${ans[cur]===i?'on':''}" data-o="${i}"><i>${String.fromCharCode(65+i)}</i><span>${E(o)}</span></button>`).join('')}
+  <div style="display:flex;gap:8px;margin-top:6px"><button class="ex-b" id="exP" ${cur?'':'disabled'} style="flex:1">Sebelumnya</button><button class="ex-b" id="exN" ${cur<N-1?'':'disabled'} style="flex:1">Berikutnya</button></div></div>
+  <div class="ex-nav">${qs.map((_,i)=>`<button class="${ans[i]!=null&&ans[i]!==''?'d':''} ${i===cur?'cur':''}" data-n="${i}">${i+1}</button>`).join('')}</div>`;
+  bd.querySelector('#exKirim').onclick=()=>send(0);bd.querySelector('#exP').onclick=()=>{cur--;draw()};bd.querySelector('#exN').onclick=()=>{cur++;draw()};
+  bd.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{cur=+b.dataset.n;draw()});
+  bd.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ans[cur]=ans[cur]===+b.dataset.o?null:+b.dataset.o;draw()});
+  const f=bd.querySelector('#exF');if(f){f.oninput=()=>{ans[cur]=f.value;bd.querySelector('.ex-nav').children[cur].className='d cur'};f.onchange=()=>draw()}};
+ draw();const tick=()=>{const l=Math.round((end-Date.now())/1000),t=root&&root.querySelector('#exT');if(t){t.textContent=fmt(l);t.className='ex-tm'+(l<=60?' lo':'')}if(l<=0)send(1)};tmr=setInterval(tick,500)}
+/* ---------- hasil ---------- */
+function result(e,o){const r=o.res,bd=shell('Hasil ujian',()=>{close();openExam()});
+ bd.innerHTML=`<div class="ex-c ex-big"><div style="opacity:.75;font-size:13px">Perkiraan nilai Anda</div><div class="n">${r.s}</div><div class="g">Predikat ${E(r.g)} &middot; ${E(r.pr)}</div><div style="margin-top:10px;font-weight:700;color:${r.ok?'#2ecc71':'#ff8f8f'}">${r.ok?'LULUS (KKM '+e.pass+')':'BELUM LULUS (KKM '+e.pass+')'}</div></div>
+ <div class="ex-top"><div><b>${r.c}</b><small>Benar</small></div><div><b>${r.w}</b><small>Salah</small></div><div><b>${r.b}</b><small>Kosong</small></div></div>
+ <div class="ex-top"><div><b>+${rpf(r.sal)}</b><small>Saldo Astra didapat</small></div><div><b>+${nf(r.pt)}</b><small>Poin didapat</small></div></div>
+ <div class="ex-c"><p style="margin:0">Waktu pengerjaan ${fmt(r.tm)}. Saldo sekarang ${rpf(o.bal)}, total poin ${nf(o.pt)}, nilai terbaikmu ${o.best}.${o.note?'<br><b>'+E(o.note)+'</b>':''}</p></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">${o.rv&&o.rv.length?'<button class="ex-b" id="exRv">Lihat pembahasan</button>':''}<button class="ex-b pri" id="exLs">Kembali ke daftar</button></div><div id="exRvb"></div>`;
+ bd.querySelector('#exLs').onclick=()=>openExam();
+ const rb=bd.querySelector('#exRv');if(rb)rb.onclick=()=>{bd.querySelector('#exRvb').innerHTML=o.rv.map((q,i)=>`<div class="ex-c"><div style="font-size:12px;opacity:.7">Soal ${i+1} &middot; ${q.ok?'Benar':q.p==null?'Kosong':'Salah'}</div><div class="ex-q">${E(q.q)}</div>${q.ty==='fill'?`<div>Jawabanmu: <b>${E(q.p==null?'-':q.p)}</b></div><div>Jawaban benar: <b>${E(q.a)}</b></div>`:q.o.map((t,j)=>`<div class="ex-o ${j===q.a?'ok':j===q.p?'bad':''}"><i>${String.fromCharCode(65+j)}</i><span>${E(t)}</span></div>`).join('')}${q.ex?`<p style="font-size:12.5px">Penjelasan: ${E(q.ex)}</p>`:''}</div>`).join('');rb.remove()}}
+/* ================= editor Hub Owner ================= */
+window.__exEditor=async function(v){v.classList.add('exhub');let d,tab='ujian',ed=null,flt={e:'',q:''},sel=new Set(),rapor=null;
+ const P=b=>api('admin/ex','POST',b,1);
+ const load=async(b)=>{d=await P({act:'get',...(b||{})})};
+ const dtl=t=>{if(!t)return'';const x=new Date(t+7*36e5);return x.toISOString().slice(0,16)},ltd=s=>s?Date.parse(s+':00+07:00')||0:0;
+ const tabs=()=>`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px">${[['ujian','Ujian'],['hasil','Hasil & nilai'],['rapor','Rapor siswa'],['cfg','Pengaturan']].map(t=>`<button class="ex-b ${tab===t[0]?'on':''}" data-tb="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+ const draw=()=>{if(ed)return drawEd();let h=`<div class="x14c"><h3 style="margin:0">Ujian & Nilai</h3><p class="mut" style="font-size:12.5px;margin:0">${d.exams.length} ujian, ${d.total} hasil tersimpan. Ujian ${d.on?'dibuka':'DITUTUP'}.</p>${tabs()}<div id="exBody"></div></div>`;v.innerHTML=h;
+  v.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{tab=b.dataset.tb;draw()});const bd=v.querySelector('#exBody');
+  if(tab==='ujian'){bd.innerHTML=`<button class="ex-b pri" id="exNew">+ Buat ujian baru</button><div class="exs"><table><tr><th>Ujian</th><th>Akses</th><th>Soal</th><th>Peserta</th><th>Rata</th><th>Lulus</th><th></th></tr>${d.exams.map(e=>`<tr><td><b>${E(e.t)}</b><br><small class="mut">${E(e.cat)}${e.bi?' &middot; bawaan':''} &middot; ${e.dur} mnt &middot; KKM ${e.pass}</small></td><td>${{all:'Umum',adm:'Admin',root:'Owner',ids:'Tertentu',private:'Privat'}[e.acc]}</td><td>${e.n}</td><td>${e.st.n}</td><td>${e.st.n?Math.round(e.st.s/e.st.n*10)/10:'-'}</td><td>${e.st.n?Math.round(e.st.p/e.st.n*100)+'%':'-'}</td><td style="white-space:nowrap"><button class="ex-b" data-ed="${E(e.id)}">Edit</button><button class="ex-b" data-tg="${E(e.id)}">${e.on?'Matikan':'Aktifkan'}</button>${e.bi?'':`<button class="ex-b" data-dl="${E(e.id)}">Hapus</button>`}</td></tr>`).join('')}</table></div>`;
+   bd.querySelector('#exNew').onclick=()=>{ed={id:'',t:'',d:'',cat:'Umum',acc:'all',ids:[],on:1,src:[],n:0,dur:30,pass:70,sal:200,pt:500,pb:0,tr:0,cd:0,shuf:1,shufo:1,neg:0,rv:1,pw:'',st:0,en:0,q:[]};draw()};
+   bd.querySelectorAll('[data-ed]').forEach(b=>b.onclick=async()=>{try{const r=await P({act:'full',id:b.dataset.ed});ed=r.e;draw()}catch(e){toast(e.message)}});
+   bd.querySelectorAll('[data-tg]').forEach(b=>b.onclick=async()=>{await P({act:'toggle',id:b.dataset.tg});await load();draw()});
+   bd.querySelectorAll('[data-dl]').forEach(b=>b.onclick=async()=>{if(!confirm('Hapus ujian ini?'))return;try{await P({act:'del',id:b.dataset.dl});await load();draw()}catch(e){toast(e.message)}})}
+  else if(tab==='hasil'){bd.innerHTML=`<div class="exg"><select id="exFe" class="oin"><option value="">Semua ujian</option>${d.exams.map(e=>`<option value="${E(e.id)}" ${flt.e===e.id?'selected':''}>${E(e.t)}</option>`).join('')}</select><input id="exFq" class="oin" placeholder="Cari nama / ID" value="${E(flt.q)}"></div>
+   <div style="margin:8px 0"><button class="ex-b" id="exFg">Terapkan</button><button class="ex-b" id="exCsv">Unduh CSV</button><button class="ex-b" id="exDs">Hapus terpilih (${sel.size})</button></div>
+   <div class="exs"><table><tr><th></th><th>Peserta</th><th>Ujian</th><th>Nilai</th><th>Pred.</th><th>B/S/K</th><th>Hadiah</th><th>Tanggal</th><th></th></tr>${d.res.map(i=>`<tr><td><input type="checkbox" data-sl="${E(i.id)}" ${sel.has(i.id)?'checked':''}></td><td>${E(i.n)}<br><small class="mut">ID ${E(i.u)}</small></td><td>${E(i.en)}</td><td><b>${i.s}</b>${i.ok?'':' <small>(tdk lulus)</small>'}${i.fl?'<br><small style="color:#ff8f8f">'+(i.fl==='fast'?'terlalu cepat':'terlambat')+'</small>':''}</td><td>${E(i.g)}</td><td>${i.c}/${i.w}/${i.b}</td><td>${i.sal?rpf(i.sal):'-'}<br>${nf(i.pt)} poin</td><td><small>${new Date(i.t).toLocaleString('id-ID')}</small></td><td><button class="ex-b" data-rs="${E(i.u)}|${E(i.e)}">Reset</button></td></tr>`).join('')||'<tr><td colspan="9" class="mut">Belum ada hasil.</td></tr>'}</table></div>`;
+   const ap=async()=>{flt.e=bd.querySelector('#exFe').value;flt.q=bd.querySelector('#exFq').value;await load({e:flt.e,q:flt.q});draw()};bd.querySelector('#exFg').onclick=ap;
+   bd.querySelectorAll('[data-sl]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.sl):sel.delete(c.dataset.sl);bd.querySelector('#exDs').textContent='Hapus terpilih ('+sel.size+')'});
+   bd.querySelector('#exDs').onclick=async()=>{if(!sel.size||!confirm('Hapus '+sel.size+' hasil?'))return;await P({act:'delres',ids:[...sel]});sel.clear();await load({e:flt.e,q:flt.q});draw()};
+   bd.querySelectorAll('[data-rs]').forEach(b=>b.onclick=async()=>{const[u,e]=b.dataset.rs.split('|');if(!confirm('Reset percobaan peserta ini untuk ujian tersebut? (rekor nilai juga dihapus)'))return;await P({act:'reset',uid:u,eid:e});toast('Direset')});
+   bd.querySelector('#exCsv').onclick=()=>{const rows=[['Nama','ID','Ujian','Nilai','Predikat','Lulus','Benar','Salah','Kosong','Detik','Saldo','Poin','Waktu']].concat(d.res.map(i=>[i.n,i.u,i.en,i.s,i.g,i.ok?'ya':'tidak',i.c,i.w,i.b,i.tm,i.sal,i.pt,new Date(i.t).toISOString()]));
+    const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='nilai-ujian-astra.csv';a.click()}}
+  else if(tab==='rapor'){const gr=s=>{for(const g of d.gs)if(s>=g.m)return g.g;return''};bd.innerHTML=`<div class="exs"><table><tr><th>#</th><th>Siswa</th><th>Ujian</th><th>Rata-rata</th><th>Nilai</th><th>Lulus</th><th>Poin</th><th></th></tr>${d.rapor.map((o,i)=>`<tr><td>${i+1}</td><td>${E(o.n)}<br><small class="mut">ID ${E(o.u)}</small></td><td>${o.k}</td><td><b>${o.avg}</b></td><td>${gr(o.avg)}</td><td>${o.p}/${o.k}</td><td>${nf(o.pt)}</td><td style="white-space:nowrap"><button class="ex-b" data-gv="${E(o.u)}">Beri poin</button><button class="ex-b" data-ri="${E(o.u)}">Rincian</button></td></tr>`).join('')||'<tr><td colspan="8" class="mut">Belum ada data.</td></tr>'}</table></div>`;
+   bd.querySelectorAll('[data-gv]').forEach(b=>b.onclick=async()=>{const a=prompt('Tambah/kurangi poin (angka, boleh minus)','100');if(a==null)return;try{await P({act:'pt',uid:b.dataset.gv,a:+a});toast('Poin diperbarui')}catch(e){toast(e.message)}});
+   bd.querySelectorAll('[data-ri]').forEach(b=>b.onclick=()=>{tab='hasil';flt={e:'',q:b.dataset.ri};load({q:flt.q}).then(draw)})}
+  else{bd.innerHTML=`<label class="exl row"><input type="checkbox" id="cOn" ${d.on?'checked':''}> Fitur Ujian dibuka untuk pengguna</label>
+   <div class="exg"><label class="exl">Pengali hadiah (0.1 - 20)<input id="cMul" class="oin" type="number" step="0.1" value="${d.mul}"></label><label class="exl">Batas saldo ujian per hari per orang<input id="cCap" class="oin" type="number" value="${d.dcap}"></label></div>
+   <b style="font-size:13px">Skala penilaian (ala sekolah)</b><p class="mut" style="font-size:12px;margin:2px 0 6px">Nilai minimal, huruf, keterangan. Harus ada baris dengan nilai 0.</p><div id="gsr">${d.gs.map(g=>`<div class="exg" style="grid-template-columns:70px 60px 1fr;margin-bottom:6px"><input class="oin" data-gm type="number" value="${g.m}"><input class="oin" data-gg maxlength="3" value="${E(g.g)}"><input class="oin" data-gp value="${E(g.p)}"></div>`).join('')}</div>
+   <button class="ex-b" id="gAdd">+ Baris</button><div style="margin-top:10px"><button class="ex-b pri" id="cSv">Simpan pengaturan</button></div>`;
+   bd.querySelector('#gAdd').onclick=()=>{bd.querySelector('#gsr').insertAdjacentHTML('beforeend','<div class="exg" style="grid-template-columns:70px 60px 1fr;margin-bottom:6px"><input class="oin" data-gm type="number" value="0"><input class="oin" data-gg maxlength="3"><input class="oin" data-gp></div>')};
+   bd.querySelector('#cSv').onclick=async()=>{const gs=[...bd.querySelectorAll('#gsr .exg')].map(r=>({m:+r.querySelector('[data-gm]').value,g:r.querySelector('[data-gg]').value,p:r.querySelector('[data-gp]').value}));try{await P({act:'cfg',on:bd.querySelector('#cOn').checked?1:0,mul:+bd.querySelector('#cMul').value,dcap:+bd.querySelector('#cCap').value,gs});await load();toast('Tersimpan');draw()}catch(e){toast(e.message)}}}};
+ /* ---- editor satu ujian ---- */
+ const qRow=(q,i)=>`<div class="exq" data-qi="${i}"><div class="exg" style="grid-template-columns:1fr 70px 60px"><select class="oin" data-f="ty"><option value="mc" ${q.ty==='mc'?'selected':''}>Pilihan ganda</option><option value="tf" ${q.ty==='tf'?'selected':''}>Benar / Salah</option><option value="fill" ${q.ty==='fill'?'selected':''}>Isian singkat</option></select><input class="oin" data-f="w" type="number" min="1" value="${q.w||1}" title="Bobot"><button class="ex-b" data-rm="${i}">Hapus</button></div>
+  <textarea class="oin" data-f="q" rows="2" placeholder="Teks soal" style="margin:6px 0">${E(q.q)}</textarea>
+  ${q.ty==='fill'?`<input class="oin" data-f="ans" placeholder="Jawaban benar (pisahkan dengan | bila lebih dari satu)" value="${E((q.ans||[]).join('|'))}">`:q.ty==='tf'?`<label class="exl row"><input type="radio" name="a${i}" data-f="a" value="0" ${q.a!==1?'checked':''}> Pernyataan Benar</label><label class="exl row"><input type="radio" name="a${i}" data-f="a" value="1" ${q.a===1?'checked':''}> Pernyataan Salah</label>`:
+   (q.o||['','']).concat(['','','','']).slice(0,Math.max(4,(q.o||[]).length)).map((o,j)=>`<div style="display:flex;gap:6px;margin-bottom:5px;align-items:center"><input type="radio" name="a${i}" data-f="a" value="${j}" ${(q.a||0)===j?'checked':''} title="Jawaban benar"><input class="oin" data-f="o" data-j="${j}" placeholder="Pilihan ${String.fromCharCode(65+j)}" value="${E(o)}"></div>`).join('')}
+  <input class="oin" data-f="img" placeholder="Link gambar (atau unggah)" value="${E((q.img||'').startsWith('data:')?'(gambar diunggah)':q.img||'')}" style="margin-top:6px"><div style="margin:4px 0"><input type="file" accept="image/*" data-up="${i}"> ${q.img?`<button class="ex-b" data-ri2="${i}">Hapus gambar</button>`:''}</div>
+  <input class="oin" data-f="vid" placeholder="Link video (YouTube atau .mp4)" value="${E(q.vid||'')}" style="margin-bottom:6px"><input class="oin" data-f="aud" placeholder="Link audio (opsional)" value="${E(q.aud||'')}" style="margin-bottom:6px"><input class="oin" data-f="ex" placeholder="Penjelasan jawaban (opsional)" value="${E(q.ex||'')}"></div>`;
+ const lnk=e=>location.origin+location.pathname+'#ujian='+e.id+'.'+encodeURIComponent(e.pw);
+ const share=e=>`<div class="exq" id="shr"><b>Bagikan ujian privat</b><p class="mut" style="font-size:12px;margin:4px 0">Token: <b style="font-size:16px;letter-spacing:.1em">${E(e.pw)}</b></p><div id="shQ" style="display:grid;place-items:center;margin:8px 0"></div><input class="oin" readonly value="${E(lnk(e))}" onclick="this.select()"><div style="margin-top:6px"><button class="ex-b" id="shC">Salin link</button><button class="ex-b" id="shD">Unduh QR</button><button class="ex-b pri" id="shA">Umumkan di Komunitas</button></div></div>`;
+ function drawEd(){const e=ed;v.innerHTML=`<div class="x14c"><h3 style="margin:0">${e.id?'Edit ujian':'Ujian baru'}</h3>
+ ${e.id&&e.acc==='private'&&e.pw?share(e):''}
+ <label class="exl">Judul<input class="oin" id="eT" maxlength="80" value="${E(e.t)}"></label><label class="exl">Deskripsi<textarea class="oin" id="eD" rows="2">${E(e.d)}</textarea></label>
+ <div class="exg"><label class="exl">Kategori<input class="oin" id="eC" value="${E(e.cat)}"></label><label class="exl">Akses<select class="oin" id="eA">${[['all','Umum (semua pengguna)'],['private','Privat (token / link / QR)'],['adm','Khusus admin'],['root','Khusus Owner'],['ids','Peserta tertentu']].map(a=>`<option value="${a[0]}" ${e.acc===a[0]?'selected':''}>${a[1]}</option>`).join('')}</select></label></div>
+ <label class="exl" id="eIw" style="${e.acc==='ids'?'':'display:none'}">ID atau email peserta (pisahkan koma/spasi)<textarea class="oin" id="eI" rows="2">${E((e.ids||[]).join(', '))}</textarea></label>
+ <label class="exl row"><input type="checkbox" id="eOn" ${e.on?'checked':''}> Ujian aktif</label>
+ <b style="font-size:13px">Bank soal bawaan</b><div style="display:flex;flex-wrap:wrap;gap:10px;margin:4px 0">${d.banks.map(b=>`<label class="exl row" style="margin:0"><input type="checkbox" data-bk="${b.k}" ${e.src.includes(b.k)?'checked':''}> ${E(b.l)} (${b.n})</label>`).join('')}</div>
+ <label class="exl">Jumlah soal dari bank (maks 200; bank habis diisi soal matematika acak bila dipilih)<input class="oin" id="eN" type="number" value="${e.n}"></label>
+ <div class="exg"><label class="exl">Durasi (menit)<input class="oin" id="eDu" type="number" value="${e.dur}"></label><label class="exl">KKM (nilai lulus)<input class="oin" id="eP" type="number" value="${e.pass}"></label>
+ <label class="exl">Hadiah saldo maksimal (Rp)<input class="oin" id="eS" type="number" value="${e.sal}"></label><label class="exl">Hadiah poin maksimal<input class="oin" id="ePt" type="number" value="${e.pt}"></label>
+ <label class="exl">Bonus poin pertama kali lulus<input class="oin" id="ePb" type="number" value="${e.pb||0}"></label><label class="exl">Batas percobaan (0 = bebas)<input class="oin" id="eTr" type="number" value="${e.tr}"></label>
+ <label class="exl">Jeda antar percobaan (menit)<input class="oin" id="eCd" type="number" value="${e.cd}"></label><label class="exl">Pengurangan per jawaban salah (0 - 1 x bobot)<input class="oin" id="eNg" type="number" step="0.05" value="${e.neg}"></label>
+ <label class="exl">Dibuka mulai (WIB, kosong = langsung)<input class="oin" id="eSt" type="datetime-local" value="${dtl(e.st)}"></label><label class="exl">Ditutup pada (WIB)<input class="oin" id="eEn" type="datetime-local" value="${dtl(e.en)}"></label></div>
+ <label class="exl">Kode / token ujian (untuk Privat, kosong = dibuat otomatis)<input class="oin" id="ePw" value="${E(e.pw)}"></label>
+ <div style="display:flex;gap:14px;flex-wrap:wrap"><label class="exl row"><input type="checkbox" id="eSh" ${e.shuf?'checked':''}> Acak urutan soal</label><label class="exl row"><input type="checkbox" id="eSo" ${e.shufo?'checked':''}> Acak pilihan</label><label class="exl row"><input type="checkbox" id="eRv" ${e.rv?'checked':''}> Tampilkan pembahasan</label></div>
+ <hr style="opacity:.2"><b style="font-size:13px">Soal buatan sendiri (${e.q.length})</b>
+ <div id="qList">${e.q.map(qRow).join('')}</div><button class="ex-b" id="qAdd">+ Tambah soal</button> <button class="ex-b" id="qImp">Impor cepat dari teks</button>
+ <div id="qImpBox" style="display:none;margin-top:8px"><textarea class="oin" id="qImpT" rows="5" placeholder="Satu soal per baris:&#10;Ibu kota Jepang?|Tokyo|Kyoto|Osaka|Seoul&#10;(pilihan pertama = jawaban benar)"></textarea><button class="ex-b pri" id="qImpGo" style="margin-top:6px">Tambahkan</button></div>
+ <hr style="opacity:.2"><div><button class="ex-b pri" id="eSave">Simpan ujian</button> <button class="ex-b" id="eBack">Batal</button></div></div>`;
+ const g=s=>v.querySelector(s);g('#eA').onchange=()=>{g('#eIw').style.display=g('#eA').value==='ids'?'':'none'};
+ const sync=()=>{v.querySelectorAll('.exq').forEach(el=>{const q=ed.q[+el.dataset.qi];if(!q)return;el.querySelectorAll('[data-f]').forEach(f=>{const k=f.dataset.f;if(k==='o'){q.o=q.o||[];q.o[+f.dataset.j]=f.value}else if(k==='a'){if(f.checked)q.a=+f.value}else if(k==='ans')q.ans=f.value.split('|').map(s=>s.trim()).filter(Boolean);else if(k==='img'){if(f.value!=='(gambar diunggah)')q.img=f.value.trim()}else if(k==='w')q.w=+f.value||1;else q[k]=f.value})})};
+ const redraw=()=>{sync();grab();drawEd()};
+ const grab=()=>{Object.assign(ed,{t:g('#eT').value,d:g('#eD').value,cat:g('#eC').value,acc:g('#eA').value,ids:g('#eI').value,on:g('#eOn').checked?1:0,src:[...v.querySelectorAll('[data-bk]')].filter(c=>c.checked).map(c=>c.dataset.bk),n:+g('#eN').value||0,dur:+g('#eDu').value,pass:+g('#eP').value,sal:+g('#eS').value,pt:+g('#ePt').value,pb:+g('#ePb').value,tr:+g('#eTr').value,cd:+g('#eCd').value,neg:+g('#eNg').value,st:ltd(g('#eSt').value),en:ltd(g('#eEn').value),pw:g('#ePw').value,shuf:g('#eSh').checked?1:0,shufo:g('#eSo').checked?1:0,rv:g('#eRv').checked?1:0})};
+ g('#qAdd').onclick=()=>{sync();grab();ed.q.push({ty:'mc',q:'',o:['','','',''],a:0,w:1});drawEd()};
+ g('#qImp').onclick=()=>{const b=g('#qImpBox');b.style.display=b.style.display==='none'?'':'none'};
+ g('#qImpGo').onclick=()=>{sync();grab();g('#qImpT').value.split('\n').forEach(l=>{const p=l.split('|').map(s=>s.trim());if(p.length>=3&&p[0])ed.q.push({ty:'mc',q:p[0],o:p.slice(1,7),a:0,w:1})});drawEd()};
+ v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{sync();grab();ed.q.splice(+b.dataset.rm,1);drawEd()});
+ v.querySelectorAll('[data-ri2]').forEach(b=>b.onclick=()=>{sync();grab();ed.q[+b.dataset.ri2].img='';drawEd()});
+ v.querySelectorAll('.exq [data-f=ty]').forEach(s=>s.onchange=()=>{sync();grab();const q=ed.q[+s.closest('.exq').dataset.qi];q.ty=s.value;if(q.ty==='mc'&&!(q.o&&q.o.length>1))q.o=['','','',''];if(q.ty==='fill')q.ans=q.ans||[];drawEd()});
+ v.querySelectorAll('[data-up]').forEach(f=>f.onchange=()=>{const fl=f.files[0];if(!fl)return;const i=+f.dataset.up,im=new Image();im.onload=()=>{let sc=Math.min(1,640/Math.max(im.width,im.height)),qv=.7,u='';const cv=document.createElement('canvas');for(let t=0;t<6;t++){cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);u=cv.toDataURL('image/jpeg',qv);if(u.length<55000)break;sc*=.8;qv=Math.max(.4,qv-.1)}
+   if(u.length>=60000){toast('Gambar terlalu besar, pakai link');return}sync();grab();ed.q[i].img=u;drawEd()};im.src=URL.createObjectURL(fl)});
+ g('#eBack').onclick=()=>{ed=null;draw()};
+ if(g('#shQ')){let cv;try{cv=QRG.toCanvas(lnk(ed),360);cv.style.cssText='width:200px;height:200px;background:#fff;border-radius:10px';g('#shQ').appendChild(cv)}catch(x){g('#shQ').textContent='QR gagal dibuat'}
+  g('#shC').onclick=()=>{try{navigator.clipboard.writeText(lnk(ed));toast('Link disalin')}catch(x){prompt('Salin link',lnk(ed))}};
+  g('#shD').onclick=()=>{if(!cv)return;const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='qr-ujian-'+ed.id+'.png';a.click()};
+  g('#shA').onclick=async()=>{try{await P({act:'ann',id:ed.id,link:lnk(ed)});toast('Diumumkan di Komunitas Astra')}catch(x){toast(x.message)}}}
+ g('#eSave').onclick=async()=>{sync();grab();try{await P({act:'save',...ed});await load();ed=null;toast('Ujian tersimpan');draw()}catch(x){toast(x.message)}}}
+ await load();draw()};
+const hk=()=>{const m=/#ujian=([\w]+)\.([\w%-]+)/.exec(location.hash);if(!m)return;if(!(typeof S!=='undefined'&&S&&S.user&&tok()))return false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}openPriv(m[1],decodeURIComponent(m[2]))};
+if(/#ujian=/.test(location.hash)){let n=0;const iv=setInterval(()=>{if(hk()!==false||++n>60)clearInterval(iv)},1500)}
 })();
 
 </script>
