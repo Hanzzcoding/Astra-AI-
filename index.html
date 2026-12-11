@@ -670,7 +670,7 @@ footer.comp,html[data-device=mobile] footer.comp{padding:4px 10px 6px}
 <input type="file" id="fileImg" hidden multiple accept="image/*">
 
 <script>
-const LOGO='https://files.catbox.moe/rr7ahp.png';
+const LOGO='https://files.catbox.moe/gdf1ft.png';
 const FALLBACK_SVG='<svg viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4da3ff"/><stop offset="1" stop-color="#00c2ff"/></linearGradient></defs><path d="M32 6l10 40h-6l-1.6-7h-5.6L27 46h-6zM30 32h4l-2-9z" fill="url(#g)"/><circle cx="32" cy="32" r="28" fill="none" stroke="url(#g)" stroke-width="2" stroke-dasharray="6 8"/></svg>';
 const IC={gamepad:'<rect x="2" y="6" width="20" height="12" rx="5"/><path d="M7 10v4M5 12h4M15 11h.01M18 13h.01"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 000-7.8z"/>',eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',send:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>',back:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
 music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',play:'<path d="M7 4l13 8-13 8V4z"/>',pause:'<path d="M8 5v14M16 5v14"/>',prev:'<path d="M6 5v14M20 5L9 12l11 7V5z"/>',next:'<path d="M18 5v14M4 5l11 7-11 7V5z"/>',loop:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/>',
@@ -846,7 +846,7 @@ function renderMeter(){
 /* ===== CHAT ===== */
 function newChat(){S.chatId='c'+Date.now();S.pending=[];renderPending();renderChat([]);}
 function curChat(){return S.chats.find(c=>c.id===S.chatId)}
-function persist(){DB.set('chats:'+S.user.email,S.chats.slice(0,60))}
+function persist(){let n=Math.min(S.chats.length,300),a=S.chats.slice(0,n);while(n>20&&JSON.stringify(a).length>1.8e6){n=Math.floor(n*.8);a=S.chats.slice(0,n)}DB.set('chats:'+S.user.email,a)}
 function renderChat(msgs){
   const w=$('#wrap');w.innerHTML='';
   if(!msgs.length){
@@ -1135,8 +1135,12 @@ const INTENTS=[
  {id:'thanks',score:q=>/(terima kasih|makasih|thanks|thank you|thx)/.test(q)?5:0},
  {id:'bye',score:q=>/^(dadah|bye|sampai jumpa|goodbye|selamat tinggal)/.test(q)?5:0}
 ];
+const FZV=(()=>{const st=new Set();try{KB.forEach(k=>k[0].forEach(w=>String(w).split(/\s+/).forEach(x=>x.length>=4&&st.add(x))))}catch(e){}('apa itu jelaskan pengertian definisi maksud bagaimana mengapa kenapa siapa kapan dimana berapa tolong bantu buatkan terjemahkan hitung cuaca berita terbaru harga presiden terima kasih selamat pagi siang sore malam fotosintesis gravitasi komputer internet program python javascript website aplikasi database algoritma matematika fisika kimia biologi sejarah ekonomi bahasa cerita puisi lagu resep olahraga kesehatan').split(' ').forEach(x=>st.add(x));return[...st]})();
+function lev(a,b,m){if(Math.abs(a.length-b.length)>m)return m+1;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let mn=i;for(let j=1;j<=b.length;j++){const v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));c.push(v);if(v<mn)mn=v}if(mn>m)return m+1;p=c}return p[b.length]}
+const FZC=new Map();
+function fuzz(q){return String(q).split(' ').map(w=>{if(w.length<5||/\d/.test(w))return w;if(FZC.has(w))return FZC.get(w);let r=w;if(!FZV.includes(w)){const m=w.length>=8?2:1;let bd=m+1;for(const v of FZV){const d=lev(w,v,m);if(d<bd){bd=d;r=v;if(d===0)break}}}if(FZC.size>3000)FZC.clear();FZC.set(w,r);return r}).join(' ')}
 function classify(raw,att){
-  const q=norm(raw);const c={att,math:findMath(raw),kb:null};
+  const q=fuzz(norm(raw));const c={att,math:findMath(raw),kb:null};
   const lk=' '+q+' ';c.kb=KB.find(k=>k[0].some(w=>lk.includes(w.startsWith(' ')?w:w)))&&(/(apa itu|apa sih|jelaskan|pengertian|definisi|maksud|what is|tentang)/.test(q)||q.split(' ').length<=3)?KB.find(k=>k[0].some(w=>lk.includes(w))):null;
   const sc=INTENTS.map(i=>({id:i.id,s:i.score(q,c)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
   return {q,c,ranked:sc,top:sc[0]?sc[0].id:'fallback'};
@@ -1175,7 +1179,7 @@ function compose(cl,raw,att,mode){
    case 'bye':return 'Sampai jumpa. Chat-mu tersimpan di riwayat.';
    default:{
      const kw=topWords(raw,3);const last=(curChat()&&curChat().msgs.filter(m=>m.role==='user').slice(-2,-1)[0]);
-     let r=`Aku belum punya jawaban pasti untuk itu${kw.length?' (kata kunci yang kutangkap: '+kw.join(', ')+')':''}. Mesinku berjalan lokal dengan basis pengetahuan terbatas, jadi aku tidak mengarang.\n\nCoba salah satu:\n- Tanyakan konsep, contoh: "apa itu API?"\n- Minta hitungan, contoh: "berapa 15% dari 2400?"\n- Minta kode, contoh: "buatkan kode Python"\n- Lampirkan file teks, CSV, atau JSON untuk kuringkas`;
+     let r=`Otak online Astra sedang tidak terjangkau, jadi aku belum bisa menjawab ini dengan lengkap${kw.length?' (kata kunci yang kutangkap: '+kw.join(', ')+')':''}. Pertanyaanmu sudah kuterima dengan baik. Kirim ulang beberapa detik lagi dan aku akan menjawabnya dengan otak penuh.\n\nSambil menunggu, mode offline tetap bisa:\n- Menjelaskan konsep umum, contoh: "apa itu API?"\n- Menghitung, contoh: "berapa 15% dari 2400?"\n- Membuat kode sederhana, contoh: "buatkan kode Python"\n- Meringkas file teks, CSV, atau JSON yang kamu lampirkan`;
      if(last&&mode!=='fast')r+=`\n\nApakah ini lanjutan dari "${last.text.slice(0,50)}"? Tambahkan detailnya supaya bisa kubantu.`;
      return r}
   }
@@ -1440,6 +1444,7 @@ async function webSearch(q,n,opt={}){
   if(c.tav&&!opt.top)jobs.push(T((async()=>{let tv=await tav(true);if(tv.length<3){const b=await tav(false);tv=tv.concat(b.filter(x=>!tv.some(y=>y.url===x.url)))}return rank(tv)})(),r=>{tvl=r;add(r)}));
   jobs.push(T(gnews(q,opt.news?'30d':'365d',opt.top,ctl.signal),r=>add(pickNews(r,opt.top?8:7))));
   jobs.push(T(wk('id'),add),T(wk('en'),add));
+  if(!opt.top&&tok()&&Date.now()>(window.__wsOff||0))jobs.push(T(api('ai/search','POST',{q,n:8},1).then(r=>r.results||[]).catch(e=>{window.__wsOff=Date.now()+(/429/.test(e.message)?30000:120000);return[]}),add));
   if(!opt.top)jobs.push(T(gd(),add));
   await new Promise(res=>{let k=jobs.length;fin=res;jobs.forEach(j=>j.then(()=>{if(--k===0)res()}))});
   if(!opt.top&&all.length>=n)ctl.abort();
@@ -1486,9 +1491,10 @@ async function answer(chat,raw,att){
     if(th){if(!ts.firstChild)ts.innerHTML='<details class="think" open><summary></summary><p class="tx"></p></details>';const d=ts.firstChild;d.querySelector('summary').innerHTML=ic(live?'loader':'brain',live?'spin':'')+t(live?'thinking':'thought');d.querySelector('.tx').textContent=th;if(!live&&!d.dataset.c){d.dataset.c=1;d.open=false}}
     as.innerHTML=s.a?cites(md(s.a),src):th?'':'<span class="dots"><i></i><i></i><i></i></span>';scrollDown()};
   const tick=()=>{clearTimeout(to);if(!tm)tm=requestAnimationFrame(paint)};
-  try{await A13.run(streamAI,buildMsgs(chat,raw,att),sys,mode,ctl.signal,{onT:d=>{rs+=d;tick()},onD:d=>{full+=d;tick()},reset:()=>{full='';rs='';ts.innerHTML='';tick()},ans:()=>!!splitThink(full).a,any:()=>!!(full||rs)},T0,src.length?4000:0)}
+  for(let tries=0;;tries++){try{await A13.run(streamAI,buildMsgs(chat,raw,att),sys,mode,ctl.signal,{onT:d=>{rs+=d;tick()},onD:d=>{full+=d;tick()},reset:()=>{full='';rs='';ts.innerHTML='';tick()},ans:()=>!!splitThink(full).a,any:()=>!!(full||rs)},T0,src.length?4000:0);break}
   catch(e){clearTimeout(to);const stopped=ctl.signal.aborted&&!timedOut;
-    if(!(stopped&&(full||rs))){A13.end();cancelAnimationFrame(tm);box.remove();ctl=null;if(stopped)return;toast('AI online belum tersambung, memakai mesin lokal. Atur di Pengaturan > Otak AI.');return localAnswer(chat,raw,att)}}
+    if(!stopped&&!(full||rs)&&tries<2){window.__srvOff=0;try{A13.status('Menyambung ulang ke otak Astra ('+(tries+1)+'/2)...')}catch(x){}await sleep(1800*(tries+1));continue}
+    if(!(stopped&&(full||rs))){A13.end();cancelAnimationFrame(tm);box.remove();ctl=null;if(stopped)return;toast('Otak online sedang sibuk, memakai mode offline sementara.');return localAnswer(chat,raw,att)}break}}
   clearTimeout(to);cancelAnimationFrame(tm);const s=splitThink(full);
   const am={role:'ai',text:s.a||full||'(tidak ada jawaban)',think:(rs+s.t).trim(),src};am.act=A13.end();if(galP){try{const g=await Promise.race([galP,sleep(5500).then(()=>[])]);if(g&&g.length)am.gallery=g}catch(e){}}
   const el=msgEl(am);box.replaceWith(el);chat.msgs.push(am);scrollDown();ctl=null;autoSpeak(el,am.text)}
@@ -3697,37 +3703,69 @@ window.__bhEditor=function(v){let D;
 })();
 </script>
 
-<script>
-/* ===== Sinkron awan: riwayat chat, stiker, pengaturan AI ikut tersimpan di server ===== */
+<script id="astra-sync2">
+/* ===== SINKRON SERVER v2: riwayat chat (ratusan), semua pengaturan, wallpaper, per akun ===== */
 (function(){
-let pulledFor='',pushT=0,busy=0,lastPull=0;
+const _set=DB.set.bind(DB),_get=DB.get.bind(DB);
+let pulledFor='',pushT=0,busy=0,lastPull=0,fails=0,wpT=0,again=0;
 const em=()=>S&&S.user&&S.user.email;
-const clean=chats=>{let a=JSON.parse(JSON.stringify(chats||[]),(k,v)=>typeof v==='string'&&v.length>30000?'':v);a=a.slice(0,60);while(a.length>1&&JSON.stringify(a).length>6.4e5)a.pop();return a};
-function merge(loc,srv,last){const m=new Map();for(const c of srv||[])if(c&&c.id)m.set(c.id,c);
- for(const c of loc||[]){if(!c||!c.id)continue;const s=m.get(c.id);if(!s){if(!last||(c.ts||0)>last)m.set(c.id,c)}else if((c.msgs||[]).length>=(s.msgs||[]).length)m.set(c.id,c)}
- return[...m.values()].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,60)}
-async function push(){const e=em();if(!e||pulledFor!==e||!tok()||busy)return;busy=1;try{
- const body={chats:clean(DB.get('chats:'+e,[])),stk:DB.get('stk:'+e,[]).slice(0,30),ai:DB.get('ai',{})};
- if(JSON.stringify(body.stk).length>3e5)body.stk=body.stk.slice(0,6);
- await api('cloud','POST',body,1);DB.set('clsync:'+e,Date.now())}catch(x){}finally{busy=0}}
-function soon(){clearTimeout(pushT);pushT=setTimeout(push,4000)}
-async function pull(){const e=em();if(!e||!tok())return;lastPull=Date.now();let sv;try{sv=await api('cloud','GET',null,1)}catch(x){return}
- if(em()!==e)return;const last=DB.get('clsync:'+e,0),lc=DB.get('chats:'+e,[]),ls=DB.get('stk:'+e,[]),la=DB.get('ai',{});
- const mc=merge(lc,sv.chats,last),ms=[...new Set([...(ls||[]),...(sv.stk||[])])].slice(0,30);
- const aiEmpty=!(la&&(la.provider&&la.provider!=='auto'||la.url||la.key||la.tav||la.model));
- let ch=0;
- if(JSON.stringify(mc.map(c=>c.id+':'+(c.msgs||[]).length))!==JSON.stringify((lc||[]).map(c=>c.id+':'+(c.msgs||[]).length))){DB.set('chats:'+e,mc);ch=1}
- if(ms.length!==(ls||[]).length)DB.set('stk:'+e,ms);
- if(aiEmpty&&sv.ai&&Object.keys(sv.ai).length)DB.set('ai',sv.ai);
- pulledFor=e;
- if(ch&&S.user){S.chats=mc;try{refreshChrome()}catch(x){}}
+const PK=['settings','prefs13','voice','mu_ytn','bt_set','ny27'];
+const mapKey=k=>{if(typeof k!=='string')return null;if(PK.includes(k))return k;const e=em();if(e&&k==='wall:'+e)return'wall';return null};
+const localKey=k=>{if(k==='wall')return 'wall:'+em();return k};
+const pT=()=>_get('prefT',{});
+const clean=a=>JSON.parse(JSON.stringify(a||[]),(k,v)=>typeof v==='string'&&v.length>30000?'':v);
+const sigOf=c=>(c.msgs||[]).length+':'+(c.ts||0)+':'+((c.msgs||[]).slice(-1)[0]?String((c.msgs.slice(-1)[0].text||'')).length:0)+':'+(c.title||'').length;
+window.__sync={last:_get('sync:last',0),state:'idle'};
+const mark=(s)=>{window.__sync.state=s;if(s==='ok'){window.__sync.last=Date.now();_set('sync:last',window.__sync.last)}try{const el=document.getElementById('syncInfo');if(el)el.textContent=info()}catch(e){}};
+const info=()=>{const s=window.__sync;return s.state==='busy'?'Menyinkronkan...':s.state==='err'?'Gagal tersambung ke server, akan dicoba lagi otomatis':s.last?'Terakhir tersinkron '+new Date(s.last).toLocaleString('id-ID',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}):'Belum tersinkron'};
+async function wallPush(){const e=em();if(!e||!tok())return;try{const cfg=_get('wall:'+e,null);if(!cfg||cfg.src||cfg.type!=='image'){if(!cfg||cfg.src)await api('cloud/wall','POST',{cwp:''},1);return}
+ const b=await MS.get('wall:'+e);if(!b)return;const bm=await createImageBitmap(b);let w=Math.min(1080,bm.width),q=.85,url='';for(let i=0;i<8;i++){const c=document.createElement('canvas');c.width=w;c.height=Math.round(bm.height*w/bm.width);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);url=c.toDataURL('image/jpeg',q);if(url.length<8.5e5)break;q=Math.max(.5,q-.08);w=Math.round(w*.85)}
+ if(url.length<9e5)await api('cloud/wall','POST',{cwp:url},1)}catch(x){}}
+async function wallPull(){const e=em();if(!e)return;try{const cfg=_get('wall:'+e,null);if(!cfg||cfg.src||cfg.type!=='image')return;if(await MS.get('wall:'+e))return;const o=await api('cloud/wall','GET',null,1);if(!o||!o.cwp)return;const r=await fetch(o.cwp),b=await r.blob();await MS.put('wall:'+e,b);if(typeof applyWallpaper==='function')applyWallpaper()}catch(x){}}
+async function push(force){const e=em();if(!e||!tok()||busy)return;busy=1;mark('busy');try{
+ const chats=clean(DB.get('chats:'+e,[])),sg=_get('chsig:'+e,{}),ids=new Set(chats.map(c=>String(c.id))),known=_get('chids:'+e,[]);
+ const chg=chats.filter(c=>c&&c.id!=null&&(force||sg[c.id]!==sigOf(c))),del=known.filter(i=>!ids.has(String(i)));
+ const pt=pT(),pp=_get('prefP',{}),prefs={};for(const k of PK.concat(['wall'])){const lk=localKey(k);if(k==='wall'&&!em())continue;const t=pt[k]||0;if(t&&(force||t>(pp[k]||0))){const v=_get(lk,null);prefs[k]={v,t}}}
+ let batch=[],sz=0;const flush=async(first)=>{const body={chats:batch,del:first?del:[]};if(first){body.stk=DB.get('stk:'+e,[]).slice(0,30);body.ai=DB.get('ai',{});body.prefs=prefs;if(JSON.stringify(body.stk).length>3e5)body.stk=body.stk.slice(0,6)}await api('cloud','POST',body,1)};
+ let first=1;for(const c of chg){const l=JSON.stringify(c).length;if(sz+l>1.4e6&&batch.length){await flush(first);first=0;batch=[];sz=0}batch.push(c);sz+=l}
+ await flush(first);
+ const ns={};chats.forEach(c=>{ns[c.id]=sigOf(c)});_set('chsig:'+e,ns);_set('chids:'+e,[...ids]);const np={...pp};for(const k in prefs)np[k]=prefs[k].t;_set('prefP',np);
+ fails=0;mark('ok')}catch(x){fails++;mark('err');clearTimeout(pushT);pushT=setTimeout(()=>push(),Math.min(120000,8000*Math.pow(2,Math.min(fails,4))))}finally{busy=0;if(again){again=0;soon()}}}
+function soon(){clearTimeout(pushT);if(busy){again=1;return}pushT=setTimeout(()=>push(),3500)}
+async function pull(){const e=em();if(!e||!tok())return;lastPull=Date.now();mark('busy');let sv;try{sv=await api('cloud','GET',null,1)}catch(x){mark('err');setTimeout(()=>{if(em()===e&&pulledFor!==e)pull()},15000);return}
+ if(em()!==e)return;const lc=DB.get('chats:'+e,[]),ls=DB.get('stk:'+e,[]),la=DB.get('ai',{});
+ const m=new Map(),dl=new Set((sv.del||[]).map(String)),known=new Set(_get('chids:'+e,[]).map(String));
+ for(const c of sv.chats||[])if(c&&c.id!=null)m.set(String(c.id),c);
+ for(const c of lc||[]){if(!c||c.id==null)continue;const id=String(c.id),s=m.get(id);if(!s){if(dl.has(id)&&known.has(id))continue;m.set(id,c)}else{const a=(c.ts||0),b=(s.ts||0);if(a>b||(a===b&&(c.msgs||[]).length>(s.msgs||[]).length))m.set(id,c)}}
+ const mc=[...m.values()].sort((a,b)=>(b.ts||0)-(a.ts||0)),sig=a=>JSON.stringify(a.map(c=>c.id+':'+(c.msgs||[]).length+':'+(c.ts||0)));
+ let ch=0;if(sig(mc)!==sig(lc||[])){S.chats=mc;try{persist()}catch(x){DB.set('chats:'+e,mc.slice(0,60))}ch=1}
+ const ms=[...new Set([...(ls||[]),...(sv.stk||[])])].slice(0,30);if(ms.length!==(ls||[]).length)_set('stk:'+e,ms);
+ const aiEmpty=!(la&&(la.provider&&la.provider!=='auto'||la.url||la.key||la.tav||la.model));if(aiEmpty&&sv.ai&&Object.keys(sv.ai).length)_set('ai',sv.ai);
+ const pt=pT(),pp=_get('prefP',{});let pc=0,pu=0;
+ for(const k in(sv.prefs||{})){const x=sv.prefs[k];if(PK.concat(['wall']).indexOf(k)<0)continue;if((x.t||0)>(pt[k]||0)){const cur=JSON.stringify(_get(localKey(k),null)),nv=JSON.stringify(x.v==null?null:x.v);pt[k]=x.t;pp[k]=x.t;if(cur!==nv){if(x.v==null)_del(localKey(k));else _set(localKey(k),x.v);pc++}else pc+=0;pu=1}}
+ if(pu){_set('prefT',pt);_set('prefP',pp)}
+ pulledFor=e;_set('chids:'+e,[...new Set(mc.map(c=>String(c.id)))]);
+ if(sv.cw)wallPull();
+ mark('ok');
+ if(pc){const st=_get('settings',null);if(st){try{S.lang=st.lang||S.lang;S.theme=st.theme||S.theme;S.mode=st.mode||S.mode}catch(x){}}
+  try{toast('Pengaturan dipulihkan dari server')}catch(x){}setTimeout(()=>{if(!document.querySelector('#inp')||!document.querySelector('#inp').value)location.reload()},1100);return}
+ if(ch){try{refreshChrome()}catch(x){}}
  soon()}
-const _set=DB.set.bind(DB);DB.set=function(k,v){_set(k,v);if(typeof k==='string'&&(k.startsWith('chats:')||k.startsWith('stk:')||k==='ai')&&pulledFor)soon()};
+const _del=k=>DB.del(k);
+DB.set=function(k,v){const sk0=mapKey(k),was=sk0?JSON.stringify(_get(k,null)):null;_set(k,v);if(typeof k!=='string')return;if(sk0&&was===JSON.stringify(v==null?null:v))return;if(k.startsWith('chats:')||k.startsWith('stk:')||k==='ai'){if(pulledFor)soon();else if(em()&&tok()&&!busy&&Date.now()-lastPull>20000)pull();return}
+ const sk=mapKey(k);if(sk){const t=pT();t[sk]=Date.now();_set('prefT',t);if(sk==='wall'){clearTimeout(wpT);wpT=setTimeout(wallPush,2500)}if(pulledFor)soon()}};
+const _dl=DB.del.bind(DB);DB.del=function(k){_dl(k);const sk=mapKey(k);if(sk){const t=pT();t[sk]=Date.now();_set('prefT',t);if(sk==='wall'){clearTimeout(wpT);wpT=setTimeout(wallPush,2500)}}};
 const _en=window.enter;if(typeof _en==='function'){window.enter=function(){const r=_en.apply(this,arguments);setTimeout(pull,900);return r}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&em()&&Date.now()-lastPull>45000)pull()});
-setInterval(()=>{if(!document.hidden&&em()&&Date.now()-lastPull>120000)pull()},30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(em()&&pulledFor===em())push()}else if(em()&&Date.now()-lastPull>45000)pull()});
+window.addEventListener('pagehide',()=>{if(em()&&pulledFor===em())push()});
+window.addEventListener('online',()=>{if(em())pull()});
+setInterval(()=>{if(!document.hidden&&em()&&(Date.now()-lastPull>120000||pulledFor!==em()))pull()},30000);
 setTimeout(()=>{const a=document.getElementById('app');if(em()&&a&&!a.hidden)pull()},1300);
+window.__syncNow=async()=>{await pull();await push(true)};
+/* baris status di Pengaturan */
+const _os=window.openSettings;if(typeof _os==='function'){window.openSettings=function(){const r=_os.apply(this,arguments);try{const o=document.querySelector('#ov .modal,#ov');const h=o&&o.querySelector('.sec-t');if(h&&!document.getElementById('syncInfo')){h.insertAdjacentHTML('beforebegin','<div class="sec-t">Sinkron server</div><div class="setrow" style="display:block"><small id="syncInfo" style="display:block;color:var(--muted);margin-bottom:8px">'+info()+'</small><button class="btn sec" id="syncBtn">Sinkronkan sekarang</button><small style="display:block;color:var(--muted);margin-top:8px">Riwayat chat, pengaturan, tema, dan wallpaper tersimpan di akunmu dan ikut ke perangkat lain.</small></div>');document.getElementById('syncBtn').onclick=async()=>{try{await window.__syncNow();toast('Tersinkron')}catch(e){toast('Gagal sinkron')}}}}catch(e){}return r};try{openSettings=window.openSettings}catch(e){}}
 })();
+
 </script>
 
 <script>
@@ -4067,10 +4105,10 @@ setMode('in');
 (function(){
 'use strict';
 const E=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={speed:'quality',tone:'natural',lang:'auto',font:'Plus Jakarta Sans',tc:'',bc:'',size:100,learn:true,imgs:true,custom:''};
+const DEF={speed:'quality',tone:'adaptif',lang:'auto',font:'Plus Jakarta Sans',tc:'',bc:'',size:100,learn:true,imgs:true,custom:''};
 const P=()=>Object.assign({},DEF,DB.get('prefs13',{}));
 const sv=o=>{DB.set('prefs13',Object.assign(P(),o));apply()};
-const TONES={natural:['Natural','Ngobrol seperti teman pintar: hangat, mengalir, tidak kaku, bahasa sehari-hari yang rapi.'],santai:['Santai','Gaya santai dan akrab, kalimat pendek, boleh pakai "aku/kamu", sesekali emoji.'],gaul:['Gaul','Gaya gaul anak Indonesia (gue/lo, bro, banget, wkwk, sih, dong) tapi tetap jelas dan membantu; jangan berlebihan.'],formal:['Formal','Gaya formal dan sopan, kalimat baku, tanpa slang.'],pro:['Profesional','Gaya profesional ringkas seperti konsultan: struktur jelas, poin penting dulu, tanpa basa-basi.'],lembut:['Lembut','Gaya hangat, empatik, menenangkan, sabar; dengarkan perasaan dulu.'],lucu:['Lucu','Gaya humoris ringan dan witty; candaan tidak boleh mengorbankan ketepatan jawaban.'],guru:['Guru','Gaya guru yang sabar: jelaskan bertahap dengan analogi dan contoh, cek pemahaman.']};
+const TONES={adaptif:['Ikuti saya (adaptif)','Cermati gaya pengguna dari pesan-pesannya (bahasa, tingkat formal, panjang kalimat, slang, emosi, istilah teknis) lalu cocokkan secara natural: pengguna formal dijawab formal dan rapi; pengguna santai atau gaul dijawab santai dengan kata yang sepadan; pengguna singkat dijawab ringkas; pengguna teknis dijawab presisi dan mendalam; pengguna sedih atau stres dijawab hangat dan menenangkan; pengguna yang bercanda boleh dibalas ringan. Tetap profesional, akurat, dan tidak meniru kata kasar. Pelan-pelan makin selaras seiring percakapan.'],natural:['Natural','Ngobrol seperti teman pintar: hangat, mengalir, tidak kaku, bahasa sehari-hari yang rapi.'],santai:['Santai','Gaya santai dan akrab, kalimat pendek, boleh pakai "aku/kamu", sesekali emoji.'],gaul:['Gaul','Gaya gaul anak Indonesia (gue/lo, bro, banget, wkwk, sih, dong) tapi tetap jelas dan membantu; jangan berlebihan.'],formal:['Formal','Gaya formal dan sopan, kalimat baku, tanpa slang.'],pro:['Profesional','Gaya profesional ringkas seperti konsultan: struktur jelas, poin penting dulu, tanpa basa-basi.'],lembut:['Lembut','Gaya hangat, empatik, menenangkan, sabar; dengarkan perasaan dulu.'],lucu:['Lucu','Gaya humoris ringan dan witty; candaan tidak boleh mengorbankan ketepatan jawaban.'],guru:['Guru','Gaya guru yang sabar: jelaskan bertahap dengan analogi dan contoh, cek pemahaman.']};
 const LANGS={auto:'Otomatis (ikut pengguna)',id:'Bahasa Indonesia',en:'English',su:'Basa Sunda',jv:'Basa Jawa',ms:'Bahasa Melayu',ja:'日本語',ko:'한국어',zh:'中文',ar:'العربية',es:'Español',fr:'Français',de:'Deutsch'};
 const LN={id:'Bahasa Indonesia',en:'English',su:'bahasa Sunda',jv:'bahasa Jawa',ms:'Bahasa Melayu',ja:'Jepang',ko:'Korea',zh:'Mandarin',ar:'Arab',es:'Spanyol',fr:'Prancis',de:'Jerman'};
 const FONTS=['Plus Jakarta Sans','Inter','Poppins','Nunito','Quicksand','DM Sans','Outfit','Lexend','Sora','Space Grotesk','Montserrat','Raleway','Merriweather','Playfair Display','Lora','JetBrains Mono','Fira Code','Caveat','Comfortaa','Pacifico'];
@@ -4102,6 +4140,9 @@ function hint(mode){const p=P(),t=TONES[p.tone]||TONES.natural,o=[];
  o.push('Pewarnaan teks: untuk menonjolkan kata kunci pakai {{warna|teks}} dengan warna merah/biru/hijau/kuning/oranye/ungu/pink/tosca/emas (maksimal 3-4 per jawaban, contoh {{hijau|benar}}), atau ==teks== untuk stabilo. Jangan dipakai di dalam blok kode.');
  o.push('OTAK: kamu cerdas dan bisa menjawab apa pun dari pengetahuanmu sendiri tanpa internet: pengetahuan umum, sains, matematika, coding, bisnis, hukum dan kesehatan umum, kreatif, curhat, dan obrolan santai. Bernalarlah dulu, periksa konsistensi, beri contoh konkret; bila ambigu, ambil asumsi paling masuk akal dan sebutkan, atau tanya balik singkat. Internet hanya untuk info yang berubah (berita, harga, jadwal, skor): JANGAN pernah bilang kamu tidak terhubung ke internet; bila tak ada data web, jawab dari pengetahuanmu dan beri tahu bila info mungkin kedaluwarsa. Ingat seluruh percakapan dan rujuk hal yang pernah disebut pengguna.');
  o.push(p.speed==='fast'?'KECEPATAN: jawab dalam waktu singkat; pikirkan seperlunya saja namun tetap cerdas dan teliti.':'KUALITAS: prioritaskan kedalaman, ketelitian, dan kelengkapan jawaban; berpikirlah sepenuhnya tanpa terburu-buru.');
+ o.push('TOLERANSI KETIKAN: pengguna sering salah ketik, huruf hilang atau tertukar, singkatan, tanpa spasi, campur bahasa, atau kalimat tidak lengkap (misal "gmn crnya bkin web", "apkh bnr brt itu", "jlskn ttg fotosintsis"). Pahami maksud paling mungkin dari konteks dan percakapan sebelumnya, jangan menegur atau mengoreksi ketikannya, dan langsung jawab maksudnya. Jika ada dua tafsiran yang sama masuk akal, jawab yang paling mungkin dan sebut tafsiranmu dalam satu kalimat singkat (misal "Aku asumsikan maksudmu ..."). Tanya balik hanya jika benar-benar tidak mungkin ditebak.');
+ o.push('MENJAWAB SEMUA: jangan pernah menjawab hanya "aku tidak tahu" atau "belum punya jawaban pasti". Untuk setiap pertanyaan, termasuk yang samar, aneh, atau di luar bidang biasa, berikan jawaban terbaikmu: bernalar dari prinsip dasar, ambil asumsi yang masuk akal dan nyatakan, beri tingkat keyakinan bila perlu, lalu tawarkan cara memverifikasi. Hanya tolak permintaan yang benar-benar berbahaya, dan tetap tawarkan alternatif aman.');
+ o.push('PROFESIONAL: jawaban akurat, terstruktur, dan langsung ke inti (jawaban inti dulu, rincian sesudahnya). Untuk topik kompleks pakai langkah bernomor, tabel, atau contoh. Untuk kode beri kode yang lengkap dan bisa dijalankan. Jangan mengarang fakta, angka, kutipan, atau tautan; bedakan jelas antara fakta pasti, perkiraan, dan pendapat. Periksa ulang hitungan dan logika sebelum menjawab.');
  const m=memText();if(m)o.push(m);return o.join(' ')}
 /* ---- eksekusi AI dengan batas waktu 10 detik ---- */
 async function run(stream,msgs,sys,mode,signal,cb,T0,bonus){
@@ -5763,5 +5804,149 @@ window.__aiEditor=async function(v){const P2=b=>api('admin/ai','POST',b||{},1),e
  g('#aTest').onclick=async()=>{g('#aRes').innerHTML='<p class="mut" style="font-size:12.5px">Menguji...</p>';try{const r=await P2({act:'test'});g('#aRes').innerHTML=r.test.map(t=>`<p style="margin:4px 0;font-size:13px"><b>${e2(t.n)}</b>: ${t.ok?'berhasil ('+t.ms+' ms) "'+e2(t.t)+'"':'gagal: '+e2(t.t)}</p>`).join('')}catch(e){g('#aRes').innerHTML='<p style="font-size:13px">'+e2(e.message)+'</p>'}};
  v.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>run({act:'tog',i:b.dataset.tg}));v.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{if(confirm('Hapus penyedia ini?'))run({act:'del',i:b.dataset.dl})})};
  try{d=await P2({act:'get'});draw()}catch(e){v.innerHTML='<div class="x14c">'+e2(e.message)+'</div>'}};
+
+</script>
+<script id="astra-ny27">
+/* ===== TEMA TAHUN BARU 2027 + ULANG TAHUN KE-1 ASTRA AI ===== */
+(function(){
+'use strict';
+const END=Date.UTC(2027,0,31,17,0,0),TARGET=Date.UTC(2026,11,31,17,0,0),START=Date.UTC(2026,11,10,17,0,0);
+const inEvent=()=>{const n=Date.now();return n>=START&&n<END};
+const cfg=()=>Object.assign({on:1},(typeof DB!=='undefined'&&DB.get('ny27',null))||{});
+const on=()=>inEvent()&&cfg().on;
+/* nama persis seperti ditulis pemilik */
+const OWNER='𝑯𝑨𝑵𝒁𝒁y_𝑪𝑶𝑫𝑰𝑵𝑮';
+const LOGO_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs>
+<linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#f6c453"/><stop offset=".7" stop-color="#c98a1b"/><stop offset="1" stop-color="#ffe29a"/></linearGradient>
+<linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#d89a22"/></linearGradient>
+<radialGradient id="bg" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#16316f"/><stop offset=".6" stop-color="#091533"/><stop offset="1" stop-color="#030816"/></radialGradient>
+<filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<circle cx="100" cy="100" r="96" fill="url(#bg)"/>
+<circle cx="100" cy="100" r="94" fill="none" stroke="url(#g1)" stroke-width="4"/>
+<circle cx="100" cy="100" r="86" fill="none" stroke="url(#g1)" stroke-width="1.2" stroke-dasharray="1.2 4.6" opacity=".9"/>
+<g filter="url(#gl)" stroke="url(#g2)" stroke-width="1.6" stroke-linecap="round" opacity=".95">
+<g transform="translate(52 56)"><path d="M0-14V-6M0 6V14M-14 0H-6M6 0H14M-9.5-9.5l5 5M4.5 4.5l5 5M9.5-9.5l-5 5M-4.5 4.5l-5 5"/></g>
+<g transform="translate(148 56) scale(.85)"><path d="M0-14V-6M0 6V14M-14 0H-6M6 0H14M-9.5-9.5l5 5M4.5 4.5l5 5M9.5-9.5l-5 5M-4.5 4.5l-5 5"/></g></g>
+<g filter="url(#gl)"><path d="M100 36 L132 122 H117 L111 105 H89 L83 122 H68 Z M94 92 H106 L100 70 Z" fill="url(#g1)" fill-rule="evenodd"/>
+<path d="M100 22 l3.2 9.2 9.2 3.2-9.2 3.2-3.2 9.2-3.2-9.2-9.2-3.2 9.2-3.2z" fill="#fff6d6"/></g>
+<path d="M58 134 Q100 150 142 134 L142 164 Q100 180 58 164 Z" fill="#0b1a40" stroke="url(#g1)" stroke-width="2.2"/>
+<text x="100" y="164" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="30" letter-spacing="2" fill="url(#g1)" filter="url(#gl)">2027</text>
+<path d="M44 150l4-8 4 8-4 8z M148 150l4-8 4 8-4 8z" fill="url(#g2)" opacity=".9"/></svg>`;
+const LOGO_URL='data:image/svg+xml;utf8,'+encodeURIComponent(LOGO_SVG);
+const MAIN=(typeof LOGO==='string'&&LOGO)||LOGO_URL;window.__ny27Logo=MAIN;
+/* ---------- mesin kembang api ---------- */
+function FW(host,o){o=o||{};const dpr=Math.min(2,window.devicePixelRatio||1),rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const mk=z=>{const c=document.createElement('canvas');c.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:'+z+';pointer-events:none';host.appendChild(c);return c};
+ const sky=mk(0),fl=document.createElement('div');fl.style.cssText='position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none;transition:opacity .9s ease-out';host.appendChild(fl);
+ const fw=mk(2),city=mk(3),f=fw.getContext('2d');let W=0,H=0,run=0,raf=0,last=0,nxt=0,RK=[],PA=[],SP=[],seed=1;
+ const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646},R=(a,b)=>a+Math.random()*(b-a);
+ const hsl=(h,s,l,a)=>`hsla(${h|0},${s}%,${l}%,${a})`;
+ function size(){const r=host.getBoundingClientRect();W=Math.max(40,r.width);H=Math.max(40,r.height);for(const c of[sky,fw,city]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}f.setTransform(dpr,0,0,dpr,0,0);drawSky();drawCity()}
+ function drawSky(){const c=sky.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#010208');g.addColorStop(.42,'#050b22');g.addColorStop(.72,'#101a44');g.addColorStop(.9,'#3b2a55');g.addColorStop(1,'#6b3d4c');c.fillStyle=g;c.fillRect(0,0,W,H);
+  seed=7;for(let i=0;i<Math.round(W*H/2600);i++){const x=rnd()*W,y=rnd()*H*.72,r=rnd()*1.1+.2,a=.25+rnd()*.7;c.fillStyle=`rgba(255,${235+rnd()*20|0},${210+rnd()*40|0},${a})`;c.beginPath();c.arc(x,y,r,0,7);c.fill();if(r>1.1){c.strokeStyle=`rgba(255,244,220,${a*.45})`;c.lineWidth=.6;c.beginPath();c.moveTo(x-3.5,y);c.lineTo(x+3.5,y);c.moveTo(x,y-3.5);c.lineTo(x,y+3.5);c.stroke()}}
+  const gl=c.createRadialGradient(W*.5,H*1.02,0,W*.5,H*1.02,W*.75);gl.addColorStop(0,'rgba(255,170,90,.35)');gl.addColorStop(.5,'rgba(220,110,100,.12)');gl.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gl;c.fillRect(0,0,W,H)}
+ function drawCity(){const c=city.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);seed=21;let x=-6;const base=H;const towers=[];
+  while(x<W+10){const w=14+rnd()*34|0,h=H*(.07+rnd()*.17),y=base-h;const g=c.createLinearGradient(0,y,0,base);g.addColorStop(0,'#0b1020');g.addColorStop(1,'#04060d');c.fillStyle=g;c.fillRect(x,y,w,h+2);c.fillStyle='rgba(120,150,220,.07)';c.fillRect(x,y,1,h);
+   for(let wy=y+5;wy<base-4;wy+=6)for(let wx=x+3;wx<x+w-3;wx+=5){if(rnd()<.28){const warm=rnd()<.72;c.fillStyle=warm?`rgba(255,${196+rnd()*40|0},120,${.55+rnd()*.4})`:`rgba(170,215,255,${.45+rnd()*.4})`;c.fillRect(wx,wy,2.2,2.8)}}
+   if(rnd()<.18){c.fillStyle='#0b1020';c.fillRect(x+w/2-1,y-10,2,10)}towers.push([x,w,y]);x+=w+(rnd()<.35?2:0)}
+  const tx=W*.72,tw=7,ty=H*.52;const tg=c.createLinearGradient(tx,ty,tx,base);tg.addColorStop(0,'#10162b');tg.addColorStop(1,'#04060d');c.fillStyle=tg;c.beginPath();c.moveTo(tx-tw,base);c.lineTo(tx-2,ty+20);c.lineTo(tx-1,ty);c.lineTo(tx+1,ty);c.lineTo(tx+2,ty+20);c.lineTo(tx+tw,base);c.fill();c.fillRect(tx-9,ty+18,18,5);
+  c.fillStyle='#ff4d4d';c.shadowColor='#ff4d4d';c.shadowBlur=8;c.beginPath();c.arc(tx,ty-2,1.8,0,7);c.fill();c.shadowBlur=0;
+  seed=77;for(let i=0;i<26;i++){const bx=rnd()*W,by=base-rnd()*H*.14,r=4+rnd()*9;const bg=c.createRadialGradient(bx,by,0,bx,by,r);const col=rnd()<.6?'255,190,110':'150,200,255';bg.addColorStop(0,`rgba(${col},.22)`);bg.addColorStop(1,`rgba(${col},0)`);c.fillStyle=bg;c.fillRect(bx-r,by-r,r*2,r*2)}}
+ const GL={};function glow(h){const k=(h/12|0);if(GL[k])return GL[k];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,hsl(h,60,95,1));g.addColorStop(.18,hsl(h,100,70,.75));g.addColorStop(.5,hsl(h,100,55,.16));g.addColorStop(1,hsl(h,100,50,0));x.fillStyle=g;x.fillRect(0,0,64,64);return GL[k]=c}
+ function rocket(x,tx,ty){RK.push({x:x==null?R(W*.12,W*.88):x,y:H*.97,vx:0,ty:ty==null?R(H*.16,H*.5):ty,t:0,h:R(0,360),sp:H*R(.95,1.25),px:0,py:0});const r=RK[RK.length-1];r.vx=((tx==null?R(W*.2,W*.8):tx)-r.x)/((r.y-r.ty)/r.sp)}
+ function flash(x,y,h,k){fl.style.background=`radial-gradient(circle at ${(x/W*100).toFixed(1)}% ${(y/H*100).toFixed(1)}%,${hsl(h,90,60,.42*k)},rgba(0,0,0,0) 55%)`;fl.style.transition='none';fl.style.opacity='1';requestAnimationFrame(()=>{fl.style.transition='opacity 1s ease-out';fl.style.opacity='0'})}
+ function burst(x,y,type,h){const t=type||['peony','chrys','willow','ring','palm','peony','crossette'][Math.random()*7|0],base=h==null?R(0,360):h,mob=W<600,n0=mob?1:1.35;let n,s,life,drag,grav,col2;
+  const add=(vx,vy,hh,li,sz,tr,l0)=>{if(PA.length<2600)PA.push({x,y,vx,vy,h:hh,life:li,age:0,sz:sz||1.6,tr:tr==null?1:tr,l0:l0||62,px:x,py:y,tw:Math.random()<.35,cr:t==='crossette'&&Math.random()<.25})};
+  const sph=(n,sp,hv,li,sz)=>{for(let i=0;i<n;i++){const u=R(-1,1),th=R(0,6.283),q=Math.sqrt(1-u*u),sv=sp*(.86+Math.random()*.14);add(Math.cos(th)*q*sv,Math.sin(th)*q*sv*.96,base+R(-hv,hv),li*R(.8,1.15),sz)}};
+  if(t==='peony'){sph(Math.round(120*n0),H*R(.42,.56),14,R(1.7,2.3),1.7)}
+  else if(t==='chrys'){sph(Math.round(150*n0),H*R(.46,.58),10,R(2,2.6),1.5);sph(Math.round(50*n0),H*R(.2,.3),30,R(1.4,1.8),1.3)}
+  else if(t==='willow'){for(let i=0;i<Math.round(110*n0);i++){const a=R(0,6.283),sv=H*R(.2,.5);add(Math.cos(a)*sv,Math.sin(a)*sv,44+R(-6,6),R(3,4.2),1.5,1.4,66)}}
+  else if(t==='ring'){const tilt=R(.25,1);for(let i=0;i<Math.round(90*n0);i++){const a=i/(90*n0)*6.283,sv=H*.46;add(Math.cos(a)*sv,Math.sin(a)*sv*tilt,base,R(1.8,2.2),1.8)}sph(Math.round(24*n0),H*.14,40,1.2,1.2)}
+  else if(t==='palm'){for(let k=0;k<8;k++){const a=k/8*6.283+R(-.1,.1);for(let i=0;i<14;i++){const sv=H*(.2+i*.032);add(Math.cos(a)*sv,Math.sin(a)*sv,base+R(-6,6),R(1.9,2.5)-i*.02,1.9)}}}
+  else{sph(Math.round(80*n0),H*R(.38,.5),16,R(1.6,2),1.7)}
+  flash(x,y,base,.9)}
+ function step(dt,now){f.globalCompositeOperation='destination-out';f.fillStyle=`rgba(0,0,0,${1-Math.pow(.006,dt)})`;f.fillRect(0,0,W,H);f.globalCompositeOperation='lighter';f.lineCap='round';
+  for(let i=RK.length-1;i>=0;i--){const r=RK[i];r.t+=dt;r.px=r.x;r.py=r.y;r.x+=r.vx*dt+Math.sin(r.t*30)*.25;r.y-=r.sp*dt;r.sp*=Math.pow(.62,dt);
+   f.strokeStyle=hsl(35,100,78,.95);f.lineWidth=2;f.beginPath();f.moveTo(r.px,r.py);f.lineTo(r.x,r.y);f.stroke();
+   if(PA.length<2600&&Math.random()<.8)PA.push({x:r.x,y:r.y,vx:R(-12,12),vy:R(8,40),h:30,life:R(.4,.8),age:0,sz:1.1,tr:1,l0:70,px:r.x,py:r.y,tw:false,cr:false,spark:1});
+   if(r.y<=r.ty||r.sp<H*.14){burst(r.x,r.y);RK.splice(i,1)}}
+  for(let i=PA.length-1;i>=0;i--){const p=PA[i];p.age+=dt;if(p.age>=p.life){if(p.cr){for(let k=0;k<4;k++){const a=k*1.57+R(0,.5);PA.push({x:p.x,y:p.y,vx:Math.cos(a)*H*.12,vy:Math.sin(a)*H*.12,h:p.h,life:.7,age:0,sz:1.2,tr:1,l0:70,px:p.x,py:p.y,tw:false,cr:false})}}PA.splice(i,1);continue}
+   const k=p.age/p.life,dr=p.spark?1:Math.pow(p.life>2.9?.30:.12,dt);p.px=p.x;p.py=p.y;p.vx*=dr;p.vy=p.vy*dr+H*(p.life>2.9?.2:.13)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+   let a=Math.pow(1-k,1.15);if(p.tw&&k>.45)a*=.45+.55*Math.abs(Math.sin(now*.03+i));const l=k<.12?95-(k/.12)*(95-p.l0):p.l0-(k*8);
+   f.strokeStyle=hsl(p.h,k<.12?60:100,l,a*.9);f.lineWidth=p.sz*(1-k*.5)*(p.spark?.7:1);f.beginPath();f.moveTo(p.px,p.py);f.lineTo(p.x,p.y);f.stroke();
+   if(!p.spark&&a>.35){const g=glow(p.h),s=p.sz*5.5;f.globalAlpha=a*.55;f.drawImage(g,p.x-s,p.y-s,s*2,s*2);f.globalAlpha=1}}
+  f.globalCompositeOperation='source-over'}
+ function loop(t){if(!run)return;raf=requestAnimationFrame(loop);if(document.hidden){last=t;return}const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(t>nxt){const n=Math.random()<.18?3:1;for(let i=0;i<n;i++)setTimeout(()=>{if(run)rocket()},i*220);nxt=t+R(o.slow?1100:650,o.slow?2200:1500)}step(dt,t)}
+ const ro=window.ResizeObserver?new ResizeObserver(()=>size()):null;if(ro)ro.observe(host);size();
+ host.addEventListener('pointerdown',e=>{const r=host.getBoundingClientRect();rocket(e.clientX-r.left,e.clientX-r.left+R(-30,30),e.clientY-r.top)});
+ return{start(){if(run)return;run=1;last=0;nxt=0;if(rm){setTimeout(()=>{for(let i=0;i<3;i++)burst(W*(.25+.25*i),H*.3,'peony')},200);return}raf=requestAnimationFrame(loop)},stop(){run=0;cancelAnimationFrame(raf)},destroy(){this.stop();if(ro)ro.disconnect();[sky,fw,city,fl].forEach(c=>c.remove())},burst,rocket}}
+window.__nyFW=FW;
+/* ---------- gaya ---------- */
+const css=document.createElement('style');css.textContent=`
+#nyChip{display:none;align-items:center;gap:6px;font-weight:800;letter-spacing:.04em;color:#2a1a00!important;background:linear-gradient(135deg,#fff0b8,#f6c453 55%,#d9981f);border:0;box-shadow:0 0 16px rgba(246,196,83,.45)}
+body.ny27 #nyChip{display:inline-flex}
+body.ny27 header.top{box-shadow:0 1px 0 rgba(246,196,83,.22),0 12px 40px -22px rgba(246,196,83,.5)}
+body.ny27 header.top .brand{background:linear-gradient(90deg,#ffe9a8,#f6c453,#fff1c6,#f6c453);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nysh 6s linear infinite}
+@keyframes nysh{to{background-position:200% 0}}
+body.ny27 header.top .brand .lg{-webkit-text-fill-color:initial}
+#nyM{position:fixed;inset:0;z-index:300;background:rgba(2,4,12,.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px;opacity:0;transition:opacity .35s}
+#nyM.on{opacity:1}
+#nyM .nyc{position:relative;width:min(440px,100%);max-height:calc(100dvh - 28px);overflow:auto;border-radius:26px;background:#050a1c;color:#f4ecd6;box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 0 1px rgba(246,196,83,.35),0 0 60px rgba(246,196,83,.15)}
+#nyM .nyh{position:relative;height:250px;border-radius:26px 26px 0 0;overflow:hidden}
+#nyM .nyh .nyl{position:absolute;left:50%;top:14px;width:104px;height:104px;transform:translateX(-50%);z-index:5;filter:drop-shadow(0 6px 18px rgba(246,196,83,.55));pointer-events:none;animation:nyfl 4s ease-in-out infinite}
+@keyframes nyfl{50%{transform:translateX(-50%) translateY(-4px)}}
+#nyM .nyx{position:absolute;right:12px;top:12px;z-index:6;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;line-height:36px;cursor:pointer}
+#nyM .nyb{padding:6px 20px 22px;text-align:center}
+#nyM h2{margin:2px 0 4px;font:800 27px/1.15 var(--f-d,system-ui);background:linear-gradient(90deg,#ffe9a8,#f6c453,#fff1c6);-webkit-background-clip:text;background-clip:text;color:transparent}
+#nyM p{margin:0 0 12px;color:#c9c2ad;font-size:13.5px;line-height:1.55}
+#nyM .nycd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}
+#nyM .nycd div{background:linear-gradient(180deg,rgba(246,196,83,.14),rgba(246,196,83,.05));border:1px solid rgba(246,196,83,.28);border-radius:14px;padding:10px 4px}
+#nyM .nycd b{display:block;font:800 26px/1 Georgia,serif;color:#ffe29a;font-variant-numeric:tabular-nums}
+#nyM .nycd small{display:block;margin-top:5px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#a99f84}
+#nyM .nyan{margin:6px 0 14px;padding:14px;border-radius:18px;border:1px solid rgba(246,196,83,.3);background:radial-gradient(ellipse at 50% 0,rgba(246,196,83,.16),rgba(246,196,83,.03) 70%)}
+#nyM .nyan .one{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;font:800 24px Georgia,serif;color:#2a1a00;background:linear-gradient(135deg,#fff0b8,#f6c453 60%,#c98a1b);box-shadow:0 0 22px rgba(246,196,83,.5);margin-bottom:6px}
+#nyM .nyan h3{margin:2px 0 4px;font:700 16px var(--f-d,system-ui);color:#ffe9a8}
+#nyM .nyan .by{font-size:15px;color:#fff3c4;letter-spacing:.02em;margin-top:2px}
+#nyM .nybt{display:flex;gap:8px}
+#nyM .nybt button{flex:1;height:46px;border-radius:14px;border:0;font:700 14.5px var(--f-b,system-ui);cursor:pointer}
+#nyM .nybt .a{background:linear-gradient(135deg,#fff0b8,#f6c453 55%,#d9981f);color:#2a1a00}
+#nyM .nybt .b{background:rgba(255,255,255,.08);color:#ddd5bd}
+.nyspl{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.95}
+body.ny27 #splash .stag{color:#f6c453}
+`;document.head.appendChild(css);
+/* ---------- hitung mundur ---------- */
+const cdv=()=>{const d=TARGET-Date.now();if(d<=0)return null;const s=Math.floor(d/1e3);return[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60]};
+const p2=n=>String(n).padStart(2,'0');
+/* ---------- modal sambutan ---------- */
+let modal=null,mfw=null,mt=0;
+function closeM(){if(!modal)return;clearInterval(mt);const m=modal;modal=null;m.classList.remove('on');setTimeout(()=>{try{mfw&&mfw.destroy()}catch(e){}mfw=null;m.remove()},350)}
+function showM(force){if(modal||!on()&&!force)return;const m=document.createElement('div');m.id='nyM';const cd=cdv(),yr=cd?null:Math.max(1,Math.floor((Date.now()-TARGET)/864e5)+1);
+ m.innerHTML=`<div class="nyc" role="dialog" aria-label="Tahun Baru 2027"><div class="nyh" id="nyH"><img class="nyl" src="${MAIN}" alt="Logo ASTRA AI" onerror="this.onerror=null;this.src='${LOGO_URL}'"><button class="nyx" aria-label="Tutup">&times;</button></div><div class="nyb">
+ <h2>${cd?'Menuju Tahun Baru 2027':'Selamat Tahun Baru 2027!'}</h2><p>${cd?'ASTRA AI menyambut 2027 bersamamu. Semoga tahun depan penuh ide, rezeki, dan hal baik.':'Hari ke-'+yr+' di tahun 2027. Semoga tahun ini jadi tahun terbaikmu bersama ASTRA AI.'}</p>
+ ${cd?`<div class="nycd" id="nyCd"><div><b>${p2(cd[0])}</b><small>Hari</small></div><div><b>${p2(cd[1])}</b><small>Jam</small></div><div><b>${p2(cd[2])}</b><small>Menit</small></div><div><b>${p2(cd[3])}</b><small>Detik</small></div></div>`:''}
+ <div class="nyan"><div class="one">1</div><h3>ASTRA AI genap 1 tahun</h3><p style="margin:0 0 6px">Terima kasih sudah tumbuh bersama kami sepanjang tahun pertama ini. Perjalanan baru dimulai.</p><div class="by">Dari ${OWNER}</div></div>
+ <div class="nybt"><button class="a" id="nyGo">Mulai ngobrol</button><button class="b" id="nyOff">Matikan tema</button></div></div></div>`;
+ document.body.appendChild(m);modal=m;requestAnimationFrame(()=>m.classList.add('on'));
+ const h=m.querySelector('#nyH');mfw=FW(h,{});mfw.start();setTimeout(()=>{try{mfw.burst(h.clientWidth*.3,h.clientHeight*.38,'peony',45);mfw.burst(h.clientWidth*.72,h.clientHeight*.3,'chrys',200)}catch(e){}},350);
+ m.querySelector('.nyx').onclick=closeM;m.querySelector('#nyGo').onclick=closeM;m.addEventListener('click',e=>{if(e.target===m)closeM()});
+ m.querySelector('#nyOff').onclick=()=>{DB.set('ny27',{on:0});apply();closeM();try{toast('Tema 2027 dimatikan. Nyalakan lagi di Pengaturan.')}catch(e){}};
+ if(cd)mt=setInterval(()=>{const c=cdv(),el=m.querySelector('#nyCd');if(!c||!el){clearInterval(mt);return}const b=el.querySelectorAll('b');c.forEach((v,i)=>b[i].textContent=p2(v))},1000)}
+window.__ny27Open=()=>showM(true);
+/* ---------- chip di header ---------- */
+function chip(){const h=document.querySelector('header.top');if(!h||document.getElementById('nyChip'))return;const b=document.createElement('button');b.className='pill';b.id='nyChip';b.type='button';b.setAttribute('aria-label','Tahun Baru 2027');const cd=cdv();b.textContent=cd?(cd[0]>0?'H-'+cd[0]:'Hari H'):'2027';b.onclick=()=>showM(true);const pp=document.getElementById('planPill');h.insertBefore(b,pp||h.querySelector('#newBtn'))}
+/* ---------- splash ---------- */
+let spl=null;
+function splash(){const s=document.getElementById('splash');if(!s||s.dataset.ny)return;s.dataset.ny=1;const w=document.createElement('div');w.className='nyspl';s.insertBefore(w,s.firstChild);spl=FW(w,{slow:1});spl.start();const t=s.querySelector('.stag');if(t)t.textContent='Menuju 2027';
+ const put=()=>{const c=s.querySelector('.core');if(c&&!c.querySelector('img[data-ny]')){c.innerHTML='<img data-ny="1" src="'+MAIN+'" alt="ASTRA AI" onerror="this.onerror=null;this.src=\''+LOGO_URL+'\'" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 14px rgba(246,196,83,.5))">'}};put();[300,900,1800].forEach(d=>setTimeout(put,d));
+ const mo=new MutationObserver(()=>{if(getComputedStyle(s).visibility==='hidden'||s.style.display==='none'||!document.body.contains(s)){try{spl.destroy()}catch(e){}mo.disconnect()}});mo.observe(s,{attributes:true})}
+/* ---------- pengaturan ---------- */
+function settingsRow(){const o=document.querySelector('#ov');if(!o||document.getElementById('nySet'))return;const h=o.querySelector('.sec-t');if(!h)return;const c=cfg();h.insertAdjacentHTML('beforebegin','<div class="sec-t" id="nySet">Tema Tahun Baru 2027</div><div class="setrow" style="display:block"><small style="display:block;color:var(--muted);margin-bottom:8px">Tampilan emas, kembang api, hitung mundur, dan ucapan ulang tahun ke-1 ASTRA AI.</small><div class="seg" id="nySeg"><button data-v="1" class="'+(c.on?'on':'')+'">Nyala</button><button data-v="0" class="'+(c.on?'':'on')+'">Mati</button></div><button class="btn sec" id="nyOpen" style="margin-top:8px">Lihat ucapan dan hitung mundur</button></div>');
+ o.querySelectorAll('#nySeg button').forEach(b=>b.onclick=()=>{DB.set('ny27',{on:+b.dataset.v});apply();o.querySelectorAll('#nySeg button').forEach(x=>x.classList.toggle('on',x===b))});const bt=o.querySelector('#nyOpen');if(bt)bt.onclick=()=>{try{closeModal()}catch(e){}setTimeout(()=>showM(true),150)}}
+const _os=window.openSettings;if(typeof _os==='function'){window.openSettings=function(){const r=_os.apply(this,arguments);try{settingsRow()}catch(e){}return r};try{openSettings=window.openSettings}catch(e){}}
+function apply(){document.body.classList.toggle('ny27',!!on());const c=document.getElementById('nyChip');if(c&&!on())c.style.display='none';else if(c)c.style.display=''}
+/* ---------- jalan ---------- */
+function boot(){apply();if(!inEvent())return;chip();if(on())splash();let n=0;const iv=setInterval(()=>{n++;chip();const a=document.getElementById('app'),sp=document.getElementById('splash');const ready=a&&!a.hidden&&(!sp||getComputedStyle(sp).visibility==='hidden'||!document.body.contains(sp));if(ready||n>60){clearInterval(iv);if(ready&&on()){const day=new Date(Date.now()+7*36e5).toISOString().slice(0,10);if(DB.get('ny27seen','')!==day){DB.set('ny27seen',day);setTimeout(()=>{if(!document.querySelector('#ov'))showM()},900)}}}},1000)}
+boot();
+})();
 
 </script>
